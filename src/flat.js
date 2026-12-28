@@ -141,7 +141,9 @@ function flatWorld(why) {
   }
   function hang() {
     const taken = [
-        ...document.querySelectorAll('.scroll4,.head h1,#count,#hunt,#go3d,.acts .btn,.by,#music,#sound,#lang,#greetb'),
+        ...document.querySelectorAll(
+          '.scroll4,.head h1,#count,#hunt,#go3d,.acts .btn,.by,#music,#sound,#lang,#greetb,#hintb',
+        ),
       ].map((e) => e.getBoundingClientRect()),
       w = W < 700 ? 36 : 46,
       h = w * 1.45
@@ -278,9 +280,9 @@ function flatWorld(why) {
       me.leave()
       const i = designOf(w),
         v = card.firstElementChild
-      v.width = 420
-      v.height = 600
-      drawPacket(v.getContext('2d'), 420, 600, i, true)
+      v.width = card.offsetWidth * 2
+      v.height = card.offsetHeight * 2
+      drawPacket(v.getContext('2d'), v.width, v.height, i, true)
       card.style.color = PACKETS[i].t
       card.children[1].textContent = w.text
       card.children[2].textContent = w.name || ''

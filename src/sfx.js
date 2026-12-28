@@ -473,6 +473,23 @@ const sfx = (() => {
       o.start(t + 0.15)
       o.stop(t + 1.55)
     }),
+    /* the lion dance: a big drum, cymbals, and one firecracker on the string */
+    drum: live((t, v = 1) => {
+      tone(t, 150, 58, 0.3, 0.62 * v)
+      tone(t, 92, 50, 0.42, 0.34 * v)
+      noise(t, 0.05, 900, 0.4 * v)
+    }),
+    cymbal: live((t, v = 1, d = 0) => {
+      t += d
+      noise(t, 0.42, 7200, 0.17 * v, 'highpass')
+      noise(t, 0.2, 4300, 0.15 * v, 'bandpass', 2.4)
+      for (const f of [2630, 3410, 4870]) tone(t, f, f * 0.985, 0.3, 0.013 * v, 'square')
+    }),
+    cracker: live((t, v = 1) => {
+      t += Math.random() * 0.03
+      noise(t, 0.03, 2600 + Math.random() * 3000, 0.62 * v, 'highpass')
+      noise(t, 0.085, 1500 + Math.random() * 900, 0.55 * v, 'bandpass', 0.8, 420)
+    }),
     crack: live((t, i) => noise(t + i, 0.09, 2600, 0.35, 'bandpass')),
     plop: live((t) => {
       const o = ac.createOscillator(),

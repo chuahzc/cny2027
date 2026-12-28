@@ -367,7 +367,7 @@ document.querySelector('.packet').onclick = () => $('wtext').focus()
 const writeWish = () => {
   $('wish').showModal()
   fitWish()
-  $('wtext').focus()
+  ask('wtext')
 }
 $('toss').onclick = () => {
   $('wtext').value = ''
@@ -391,7 +391,7 @@ $('wform').onsubmit = async (e) => {
     bad = badWish(text, name)
   $('werr').textContent = bad
   if (bad) {
-    $(text && !name ? 'wname' : 'wtext').focus()
+    ask(text && !name ? 'wname' : 'wtext', true)
     return
   }
   mem.set('river-name', name)
@@ -425,7 +425,7 @@ function choose(i) {
   v.width = 212 * k
   v.height = 246 * k
   drawPacket(v.getContext('2d'), v.width, v.height, i, true)
-  $('wtext').style.color = $('wtext').style.caretColor = PACKETS[i].t
+  $('wtap').style.color = $('wtext').style.color = $('wtext').style.caretColor = PACKETS[i].t
   ;[...$('picks').children].forEach((b, j) => {
     b.setAttribute('aria-checked', j === i)
     b.tabIndex = j === i ? 0 : -1

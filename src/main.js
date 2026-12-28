@@ -168,6 +168,33 @@ count()
 /* @include wall.js */
 
 /* @include greet.js */
+/* on a touch screen, leave the keyboard down until someone taps a box: point the empty box out instead */
+const touch = () => matchMedia('(pointer:coarse)').matches,
+  ask = (id, force) => {
+    const e = $(id)
+    if (force) {
+      e.setAttribute('aria-invalid', 'true')
+      e.addEventListener('input', () => e.removeAttribute('aria-invalid'), { once: true })
+    }
+    if (!touch() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) e.focus()
+  }
+/* while the keyboard is up, the form uses only the part of the screen above it */
+if (self.visualViewport) {
+  const vv = visualViewport,
+    fit = () => {
+      const f = document.activeElement,
+        d = f?.closest?.('#wish,#greet'),
+        up = d && innerHeight - vv.height * vv.scale > 120
+      for (const e of [$('wish'), $('greet')])
+        e.style.cssText =
+          up && e === d
+            ? `margin:${vv.offsetTop + 6}px auto auto;max-height:${vv.height - 12}px;overflow:auto;overscroll-behavior:contain`
+            : ''
+      if (up) f.scrollIntoView({ block: 'center' })
+    }
+  vv.addEventListener('resize', fit)
+  for (const i of ['wish', 'greet']) $(i).addEventListener('focusin', () => setTimeout(fit, 60))
+}
 let sayT
 function say(t, ms = 3200) {
   $('say').textContent = t
@@ -205,6 +232,7 @@ $('sound').onclick = () => sfx.flipSound()
 
 /* @include flat.js */
 
+/* @include lion.js */
 /* @include world.js */
 /* switch language: swap the fixed text, then redraw what is written by code */
 function speak() {

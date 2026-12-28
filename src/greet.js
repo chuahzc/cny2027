@@ -83,7 +83,7 @@ const cardOk = () => {
     from = plain($('gfrom').value),
     bad = !to ? L('Write their name first.', '先写对方的名字。') : badWish(to, from || '-')
   $('gerr').textContent = bad
-  if (bad) $('gto').focus()
+  if (bad) ask('gto', true)
   else if (from) mem.set('river-name', from)
   return !bad
 }
@@ -104,9 +104,12 @@ $('greetb').onclick = () => {
   $('gfrom').value ||= mem.get('river-name', '')
   $('glink').hidden = true
   greetWords()
+  $('gto').removeAttribute('aria-invalid')
   $('greet').showModal()
-  $('gto').focus()
-  $('gto').select()
+  if (!touch()) {
+    $('gto').focus()
+    $('gto').select()
+  }
 }
 $('gcopy').hidden = !canLink
 $('gshare').hidden = !canLink || !navigator.share || !matchMedia('(pointer:coarse)').matches

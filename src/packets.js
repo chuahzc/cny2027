@@ -20,7 +20,7 @@ const PACKETS = [
 /* blank: leave the middle clear for writing */
 function drawPacket(c, w, h, i, blank, lift = 0) {
   const p = PACKETS[i],
-    u = w / 248,
+    u = w > h ? h / 380 : w / 248,
     O = Math.PI * 2,
     dot = (x, y, r, f) => {
       c.fillStyle = f

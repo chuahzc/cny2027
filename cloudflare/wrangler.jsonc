@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/share.jpg", "!/tree.jpg", "!/tree-tall.jpg", "!/lib/*"]
+    "run_worker_first": ["/*", "!/share.jpg", "!/tree.jpg", "!/tree-tall.jpg", "!/lion.webp", "!/lib/*"]
   },
   "durable_objects": { "bindings": [{ "name": "TREE", "class_name": "Tree" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tree"] }]

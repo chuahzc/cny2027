@@ -11,6 +11,10 @@ This project was written separately for Chinese New Year. It contains no code, p
 - [Three.js](https://threejs.org), MIT licence. Its files are in each `lib/three` folder, with its licence.
 - Alegreya, Alegreya Sans and Ma Shan Zheng, SIL Open Font License 1.1, from Google Fonts.
 
+## Drawn into the page
+
+- The big "HUAT AH~!!" and 發啊！ in the lion dance are shapes taken from three fonts, all SIL Open Font License 1.1: Knewave, Yuji Boku and Ma Shan Zheng.
+
 ## The 2027 zodiac forecast
 
 The forecast is for fun. The star ratings start from [Master LFC](https://www.masterlfc.hk/en/fortune/) and are adjusted with what [Mak Ling Ling](https://www.finance01.com/mak-ling-ling-goat-year/), [Peter So](https://www.finance01.com/peter-so-goat-year/) and [Lillian Too's WOFS](https://www.wofs.com/2027-fire-sheep-year-luck-symbols/) have published. Their views are summarised in our own words. None of them is connected with this project. If you reuse the forecast, please keep these sources.

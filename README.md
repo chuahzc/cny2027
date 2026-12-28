@@ -21,7 +21,8 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 - A 2027 forecast for each sign, with good months, careful months and notes by birth year (for fun only)
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水
 - Greeting links: type a friend's name, and they open a red packet with their name on it
-- One hidden scene
+- A lion dance 舞狮: catch the lion when it peeps out, and it dances, lights the firecrackers and shouts Huat ah!
+- One hidden scene. The light bulb button says how to reach it
 - A picture version for phones that can't run 3D, so everyone can still hang a wish
 
 <details>
@@ -122,6 +123,8 @@ php -S localhost:8000 -t site                   # try it at http://localhost:800
 | --- | --- |
 | The tree, river, mountains and camera | `src/world.js` |
 | The animals and the Nian | `src/zoo.js` |
+| The lion dance | `src/lion.js`, with the lion's poses in `lion.webp` |
+| Your name at the bottom of the page | `src/page.html`, look for "Built by" |
 | The hidden scene | `src/epic.js` |
 | Red packet designs | `src/packets.js` |
 | Forecast in English and in Chinese | `src/signs.js`, `src/detail.js`, `src/zh.js` |

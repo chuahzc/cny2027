@@ -2861,7 +2861,7 @@ async function build() {
     if (!run) return
     requestAnimationFrame(loop)
     const raw = now - last,
-      cover = document.querySelector('dialog[open]')
+      cover = document.querySelector('dialog[open]') || lion.state.t < 6.7
     /* a phone left alone draws 30 frames a second: it looks the same and stays cooler */
     const calm =
         small &&
