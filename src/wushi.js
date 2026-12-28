@@ -836,9 +836,9 @@ function wushi(T, lite) {
       zf = mx(s.zf, -0.46)
     v.set(0, -0.05, -0.16).applyQuaternion(head.quaternion)
     U.b0.value.copy(head.position).add(v)
-    U.b3.value.set(s.hx * -0.2, s.hb + mx(0.3, 0.16), s.zb - mx(0.36, 0.36))
+    U.b3.value.set(s.hx * -0.2 + (s.rx || 0), s.hb + mx(0.3, 0.16), s.zb - mx(0.36, 0.36))
     U.b1.value.set(s.hx * 0.6, mx(Math.max(s.hf + 0.34, s.hy - 0.16) + s.bow * 0.5, hfy + 0.42), mx(s.zf - 0.06, -0.7))
-    U.b2.value.set(0, mx(s.hb + 0.36 + s.bow, 1.02), mx(s.zb + 0.36, -1.12))
+    U.b2.value.set((s.rx || 0) * 0.6, mx(s.hb + 0.36 + s.bow, 1.02), mx(s.zb + 0.36, -1.12))
     U.ph.value = t
     U.tail.value = s.tail
     /* the fur trails a little behind the head as it moves */
@@ -859,7 +859,7 @@ function wushi(T, lite) {
         sx = i % 2 ? -1 : 1,
         F = s.f[i],
         L = lg[i]
-      hip.set(0.15 * sx + s.hx * (fr ? 0.4 : 0), (fr ? hfy : s.hb) + 0.14, fr ? zf : s.zb)
+      hip.set(0.15 * sx + (fr ? s.hx * 0.4 : (s.rx || 0) * 0.6), (fr ? hfy : s.hb) + 0.14, fr ? zf : s.zb)
       ft.set(
         fr ? F[0] + (0.17 * sx - F[0]) * r : F[0] * (1 + 0.2 * r),
         (fr ? mx(F[1], 0.6) : F[1]) + 0.12,

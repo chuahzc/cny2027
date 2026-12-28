@@ -41,11 +41,11 @@ const lion = (() => {
     0,
     0,
     [2.9, [0.341, 0.821], [0.621, 0.855]],
-    [2.9, [0.341, 0.821], [0.621, 0.855]],
+    [3.3, [0.36, 0.782], [0.606, 0.812]],
     [3.6, [0.372, 0.874], [0.597, 0.901]],
     [3.2, [0.356, 0.838], [0.609, 0.868]],
     [2.9, [0.341, 0.821], [0.621, 0.855]],
-    [2.9, [0.341, 0.821], [0.621, 0.855]],
+    [3.3, [0.36, 0.812], [0.606, 0.842]],
   ]
   /* when each part starts, in seconds. The lion lands on the right poles, leaps to the left ones, then to the middle for the big finish */
   const DANCE = 0.75,
@@ -81,7 +81,7 @@ const lion = (() => {
     ready = true
   }
   setTimeout(() => {
-    pic.src = 'lion.webp?4'
+    pic.src = 'lion.webp?5'
   }, 2500)
 
   /* ---- peeping out ---- */
@@ -634,14 +634,14 @@ const lion = (() => {
       i = 5
     } else {
       const b = ((beat % 16) + 16) % 16
-      sq = land
+      sq = 1 - 0.05 * Math.exp(-(((t - DANCE) / bt) % 3) * 3)
       at = t < HOP ? R : t < BANG ? Lr : C
       if (t >= LEFT && t < LEFT + 0.24) {
         const q = (t - LEFT) / 0.24
         turn = Math.max(0.06, Math.abs(1 - 2 * q))
         if (q < 0.5) at = Lf
       }
-      i = [2, 6, 2, 7, 3, 6, 2, 7, 2, 2, 6, 3, 7, 7, 2, 6][b]
+      i = [2, 6, 2, 3, 3, 7, 2, 6][Math.floor(Math.max(0, beat) / 3) % 8]
       if (t > LIT - 0.55 && t < LIT + 0.3) {
         i = 7
       } else if ((t >= TALL && t < BANG) || (W < H && t > MID + 1.6 && t < MID + 3.3)) {
@@ -649,7 +649,7 @@ const lion = (() => {
         sq = 1 - 0.05 * Math.exp(-u * 7)
       }
       /* front feet tap, back feet stay */
-      if (i !== 4) at = [at[0], [at[1][0], at[1][1] - hop * U * (i === 7 ? 0.03 : 0.1)]]
+      if (i !== 4) at = [at[0], [at[1][0], at[1][1] - hop * U * (i === 6 || i === 7 ? 0.03 : 0)]]
     }
     pose(i, ...at.map((p) => [p[0], p[1] + sink]), z, turn, sq)
     /* smoke, scraps and light */
@@ -784,7 +784,7 @@ const lion = (() => {
   return {
     play: () => {
       if (!ready) {
-        pic.src = 'lion.webp?4'
+        pic.src = 'lion.webp?5'
         let n = 0
         const w = setInterval(() => {
           if (ready || ++n > 40) {

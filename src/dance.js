@@ -328,6 +328,7 @@ async function dance(end) {
     n: 0,
     t: 0,
     lit: 0,
+    shy: 0,
     clk: 0,
     ms: 16,
     thin: 0,
@@ -436,16 +437,20 @@ const dA = V(0, 0, 0),
   dC = V(0, 0, 0),
   dQ = new T.Quaternion(),
   dE = new T.Euler()
+/* the story, in seconds. It behaves like a happy, curious puppy: hop on, shake, bow, hop, get a fright and jump back, sniff, come again, sit and look at you */
 const IN = 1.0,
-  J1 = 3.1,
-  J2 = 4.75,
-  FACE = 6.35,
-  DROP = 8.5,
-  TALL = 9.5,
-  FIRE = 10.1,
-  ENDF = 12.7,
-  BANG = 13.1,
-  OVER = 18.6
+  J1 = 3.65,
+  J2 = 6.0,
+  JB = 7.0,
+  J3 = 8.75,
+  FACE = 9.85,
+  DROP = 12.0,
+  TALL = 13.0,
+  FIRE = 13.6,
+  ENDF = 16.2,
+  BANG = 16.6,
+  OVER = 22.6,
+  HOP = 0.62
 function dancing(dt, t) {
   const s = epic,
     { L, K } = s,
@@ -474,8 +479,14 @@ function dancing(dt, t) {
     sfx.whoosh()
     caption('醒狮！', word('The lion is awake!', '狮子醒来了！'))
   })
-  cue(s, 2, J1 - 0.1, () => caption('高桩舞狮', word('High pole lion dance, Malaysian style', '大马高桩舞狮')))
-  if (e > J1 + 1.05 && $('ebig').textContent && s.n === 3) $('ebig').textContent = ''
+  cue(s, 2, J1 + 0.75, () => caption('高桩舞狮', word('High pole lion dance, Malaysian style', '大马高桩舞狮')))
+  if (s.n === 3 && e > J1 + 2.1 && !s.shy && $('ebig').textContent) $('ebig').textContent = ''
+  if (s.n === 3 && e > JB - 0.02 && !s.shy) {
+    s.shy = 1
+    caption('', word('Oh! What was that?', '咦？那是什么？'))
+    sfx.squeak(9)
+  }
+  if (s.n === 2 && e > IN + 1.5 && $('ebig').textContent) $('ebig').textContent = ''
   cue(s, 3, FACE, () => {
     caption()
     sfx.squeak(2)
@@ -530,45 +541,49 @@ function dancing(dt, t) {
   /* where the lion is */
   const J = L.rest(),
     bt = 0.3,
-    be = Math.floor(e / bt),
-    bu = (e / bt) % 1,
-    hit = Math.exp(-bu * 5),
-    nod = Math.sin(bu * Math.PI)
+    be = Math.floor(e / bt)
   let R = s.R[2],
-    yaw = s.yaw,
     air = -1,
-    spin = 0,
-    up = 0,
     crouch = 0
-  const leap = (a, b2, t0, t1, h, sp = 0) => {
-    const q = span(e, t0, t1)
-    if (e < t0 - 0.28 || e > t1 + 0.35) return false
-    crouch = e < t0 ? smooth(e, t0 - 0.28, t0 - 0.04) : e > t1 ? 1 - smooth(e, t1 + 0.02, t1 + 0.35) : 0
-    const k = e < t0 ? 0 : e > t1 ? 1 : q
-    dA.lerpVectors(a, b2, mix(k, ease(k), 0.35))
+  let gy = 0,
+    back = 0
+  const leap = (a, b2, t0, t1, h, bk = 0) => {
+    if (e < t0 - 0.42 || e > t1 + 0.3) return false
+    crouch = e < t0 ? smooth(e, t0 - 0.42, t0 - 0.05) : e > t1 ? 1 - smooth(e, t1 + 0.02, t1 + 0.3) : 0
+    const k = span(e, t0, t1)
+    dA.lerpVectors(a, b2, mix(k, ease(k), 0.3))
+    gy = dA.y
     dA.y += 4 * h * k * (1 - k)
     if (k > 0 && k < 1) air = k
-    spin = sp * ease(span(k, 0.08, 0.92))
+    back = bk
     R = dA
     return true
   }
   if (!(
-    leap(s.R0, s.R[0], IN, IN + 0.85, 1.1) ||
-    leap(s.R[0], s.R[1], J1, J1 + 0.78, 0.85) ||
-    leap(s.R[1], s.R[2], J2, J2 + 1.05, 1.5, TAU) ||
-    leap(s.R[2], s.R[2], BANG + 0.05, BANG + 1.25, 1.7, -TAU)
-  ))
-    R = e < IN ? s.R0 : e < J1 ? s.R[0] : e < J2 ? s.R[1] : s.R[2]
+    leap(s.R0, s.R[0], IN, IN + 0.8, 0.75) ||
+    leap(s.R[0], s.R[1], J1, J1 + HOP, 0.5) ||
+    leap(s.R[1], s.R[2], J2, J2 + HOP, 0.5) ||
+    leap(s.R[2], s.R[1], JB, JB + 0.5, 0.42, 1) ||
+    leap(s.R[1], s.R[2], J3, J3 + HOP, 0.6) ||
+    leap(s.R[2], s.R[2], BANG + 0.04, BANG + 0.62, 0.62, 1)
+  )) {
+    R = e < IN ? s.R0 : e < J1 ? s.R[0] : e < J2 ? s.R[1] : e < JB ? s.R[2] : e < J3 ? s.R[1] : s.R[2]
+    gy = R.y
+  }
+  s.gy = gy
+  s.dt = dt
   for (const [n, at] of [
-    [0, IN + 0.85],
-    [1, J1 + 0.78],
-    [2, J2 + 1.05],
-    [3, BANG + 1.25],
+    [0, IN + 0.8],
+    [1, J1 + HOP],
+    [2, J2 + HOP],
+    [1, JB + 0.5],
+    [2, J3 + HOP],
+    [3, BANG + 0.62],
   ])
     if (e >= at && e - dt < at) {
       sfx.drum(1.2)
       sfx.cymbal(0.8)
-      s.shake = Math.max(s.shake, 0.22)
+      s.shake = Math.max(s.shake, 0.14)
       if (n < 3)
         for (let i = 0; i < 5; i++)
           ripple(s.P[n].x + (Math.random() - 0.5) * 1.6, s.P[n].z + (Math.random() - 0.5) * 1.2, 0.35)
@@ -577,115 +592,180 @@ function dancing(dt, t) {
   if (be !== s.beat && e > IN + 0.8 && e < OVER - 1) {
     s.beat = be
     const n = ((be % 8) + 8) % 8,
-      soft = e > FACE && e < DROP ? 0.45 : 1
+      soft = (e > FACE && e < DROP) || (e > JB && e < J3) ? 0.35 : 1
     if (n !== 6) sfx.drum((n === 0 || n === 3 ? 1 : 0.6) * soft)
     if (n === 2 || n === 5 || n === 7) sfx.cymbal(0.55 * soft)
   }
-  /* how it stands */
+  /* how it behaves */
   const toCam = -s.yaw * 0.62,
-    ph4 = be % 16,
-    dn = e > IN + 0.8
-  J.sway = 0.35
-  J.tail = Math.sin(t * 11) * 0.55
-  J.yaw = toCam + Math.sin(e * 2.1) * 0.34
-  J.roll = Math.sin(e * 2.1 + 0.6) * 0.2
-  J.pitch = -0.04 + 0.12 * hit
-  J.hy = 1.2 + nod * 0.07
-  J.jaw = ph4 % 4 === 2 ? 0.42 * nod + 0.1 : 0.1
-  J.hx = Math.sin(e * 2.1) * 0.1
-  J.bow = 0.1 + nod * 0.05
-  const st = be % 2
-  if (dn) {
-    J.f[st][1] = nod * 0.13
-    J.f[2 + (1 - st)][1] = nod * 0.06
-    J.shoe[st] = -nod * 0.3
+    blink = (q) => Math.max(0, 1 - Math.abs(q) / 0.09),
+    win = (a, b2, f = 0.22) => smooth(e, a, a + f) * (1 - smooth(e, b2 - f, b2)),
+    F0 = L.rest().f
+  let wag = 0.55
+  J.hy = 1.15 + Math.sin(t * 2.6) * 0.018
+  J.yaw = toCam
+  J.roll = Math.sin(t * 1.3) * 0.06
+  J.pitch = -0.03
+  J.jaw = 0.16 + 0.05 * Math.sin(t * 5)
+  J.bow = 0.1
+  J.lid = blink((e % 2.9) - 1.4)
+  const look = (a, yw, rl = 0, b2 = a + 0.75) => {
+    const k = win(a, b2, 0.16)
+    J.yaw = mix(J.yaw, yw, k)
+    J.roll = mix(J.roll, rl, k)
   }
-  const blink = (q) => Math.max(0, 1 - Math.abs(q) / 0.09)
-  J.lid = Math.max(blink((e % 2.7) - 1.2), 0)
-  J.ear = 0.12 * Math.sin(t * 7) * hit
-  if (e > FACE - 0.1 && e < DROP) {
+  /* shake, like a wet dog: the head leads, the body follows */
+  const shiver = (a, d = 0.85) => {
+    const k = win(a, a + d, 0.12)
+    if (!k) return
+    J.roll += Math.sin(e * 41) * 0.42 * k
+    J.hx += Math.sin(e * 41 - 0.8) * 0.07 * k
+    J.rx = Math.sin(e * 41 - 2) * 0.1 * k
+    J.lid = Math.max(J.lid, 0.95 * k)
+    J.jaw = mix(J.jaw, 0.05, k)
+    J.ear = Math.sin(e * 41 + 1) * 0.5 * k
+  }
+  /* the play bow: chest down, bottom up, tail going */
+  const playbow = (a, b2) => {
+    const k = win(a, b2, 0.26)
+    if (!k) return
+    J.hf = mix(J.hf, 0.37, k)
+    J.hy = mix(J.hy, 0.72 + 0.03 * Math.abs(Math.sin(e * 6)), k)
+    J.hz = mix(J.hz, 0.66, k)
+    J.hb = mix(J.hb, 0.72, k)
+    J.bow = mix(J.bow, 0.02, k)
+    J.pitch = mix(J.pitch, -0.26, k)
+    J.jaw = mix(J.jaw, 0.42, k)
+    for (const n of [0, 1]) J.f[n] = [F0[n][0] * (1 + 0.25 * k), 0, F0[n][2] + 0.17 * k]
+    wag = mix(wag, 1.6, k)
+    J.roll += Math.sin(e * 4.2) * 0.16 * k
+    J.hx += Math.sin(e * 4.2) * 0.04 * k
+  }
+  const sniff = (a, b2) => {
+    const k = win(a, b2, 0.24)
+    if (!k) return
+    J.hy = mix(J.hy, 0.84 + 0.025 * Math.sin(e * 17), k)
+    J.hz = mix(J.hz, 0.82 + 0.03 * Math.sin(e * 8.5), k)
+    J.pitch = mix(J.pitch, 0.42, k)
+    J.yaw = mix(J.yaw, Math.sin(e * 3) * 0.25, k)
+    J.roll = mix(J.roll, 0, k)
+    J.hf = mix(J.hf, 0.52, k)
+    J.jaw = mix(J.jaw, 0.08, k)
+    wag = mix(wag, 0.25, k)
+  }
+  const sit = (a, b2) => {
+    const k = win(a, b2, 0.3)
+    if (!k) return
+    J.hb = mix(J.hb, 0.36, k)
+    J.zb = mix(J.zb, -0.72, k)
+    J.hy = mix(J.hy, 1.2, k)
+    J.bow = mix(J.bow, 0.16, k)
+  }
+  shiver(IN + 1.0)
+  look(IN + 1.95, toCam + 0.62, 0.12, IN + 2.5)
+  playbow(J1 + HOP + 0.12, J2 - 0.4)
+  if (e > JB - 0.3 && e < JB + 0.7) {
+    J.lid = 0
+    J.jaw = 0.05
+  }
+  look(JB + 0.62, -0.05, 0.32, JB + 1.05)
+  sniff(JB + 0.95, J3 - 0.25)
+  if (e > FACE - 0.15 && e < DROP + 0.05) {
     const q = e - FACE
-    J.hy = 1.16
-    J.hx = 0
-    J.f = L.rest().f
+    sit(FACE - 0.2, DROP + 0.1)
+    J.f = F0
     J.shoe = [0, 0, 0, 0]
-    J.yaw = toCam * 1.05 + (q < 0.9 ? -0.1 : 0.12)
-    J.roll = q < 0.35 ? 0 : q < 1.15 ? 0.34 : -0.3
-    J.pitch = 0.02
-    J.jaw = q > 1.2 && q < 1.75 ? 0.15 + 0.32 * Math.abs(Math.sin(q * 13)) : 0.07
-    J.lid = Math.max(blink(q - 0.5), blink(q - 0.74), blink(q - 1.95) * 1)
-    J.ear = q > 0.85 && q < 1.3 ? Math.sin(q * 46) * 0.4 : 0
-    J.tail = Math.sin(t * 14) * 0.8
-    J.bow = 0.1 + Math.sin(q * 3) * 0.03
+    J.yaw = toCam * 1.05 + (q < 1.05 ? -0.12 : 0.14)
+    J.roll = q < 0.35 ? 0 : q < 1.05 ? 0.36 : q < 1.15 ? 0 : -0.32
+    J.pitch = 0.01
+    J.jaw = q > 1.35 && q < 1.95 ? 0.22 + 0.2 * Math.abs(Math.sin(q * 9)) : 0.1
+    J.lid = Math.max(blink(q - 0.55), blink(q - 0.78))
+    J.ear = q > 0.85 && q < 1.25 ? Math.sin(q * 40) * 0.4 : 0
+    wag = 1.1
+    if (q > 1.35 && q < 2) {
+      J.f = F0.map((a) => [...a])
+      J.f[0] = [0.24, 0.3 + 0.07 * Math.sin(q * 16), 0.42]
+      J.shoe = [-0.7, 0, 0, 0]
+    }
   }
   if (e >= DROP && e < TALL) {
     J.yaw = -0.12
     J.pitch = -0.3 * smooth(e, DROP + 0.1, DROP + 0.5)
-    J.roll = 0.12
-    J.jaw = 0.3
-    J.f = L.rest().f
+    J.roll = 0.26 * win(DROP + 0.35, TALL, 0.2)
+    J.jaw = 0.28
+    wag = 0.9
   }
-  const rear = smooth(e, TALL, TALL + 0.45) * (1 - smooth(e, ENDF - 0.05, ENDF + 0.3))
+  const rear = Math.min(
+    1,
+    smooth(e, TALL, TALL + 0.5) * (1 - smooth(e, ENDF - 0.05, ENDF + 0.32)) + win(BANG + 2.9, BANG + 4.4, 0.45),
+  )
   if (rear > 0) {
     J.rear = rear
-    J.yaw = mix(J.yaw, mix(-0.1, toCam * 0.9, smooth(e, FIRE + 0.7, FIRE + 1.3)), rear)
-    J.pitch = mix(J.pitch, -0.18 - 0.12 * smooth(e, FIRE + 0.4, ENDF), rear)
-    J.roll = Math.sin(e * 3.1) * 0.15
-    J.jaw = 0.28 + 0.2 * nod
-    J.hx = Math.sin(e * 3.1) * 0.08
+    const fin = e > BANG
+    J.yaw = mix(
+      J.yaw,
+      fin ? toCam * 0.95 + Math.sin(e * 2.4) * 0.35 : mix(-0.1, toCam * 0.9, smooth(e, FIRE + 0.7, FIRE + 1.3)),
+      rear,
+    )
+    J.pitch = mix(J.pitch, fin ? -0.1 : -0.18 - 0.12 * smooth(e, FIRE + 0.4, ENDF), rear)
+    J.roll = Math.sin(e * 2.2) * 0.12
+    J.jaw = 0.36 + 0.06 * Math.sin(e * 6)
+    J.hx = Math.sin(e * 2.2) * 0.06
+    wag = 1
   }
   if (e > ENDF && e < BANG) {
     J.pitch = -0.28
-    J.jaw = 0.4
+    J.jaw = 0.2
     J.lid = 0
-    J.hy = 1.05
+    J.hy = 1.02
   }
-  if (e > BANG + 1.25) {
-    J.jaw = 0.24 + 0.3 * nod
-    J.yaw = toCam * 0.95 + Math.sin(e * 2.6) * 0.24
-    J.pitch = -0.1
-    const r2 = smooth(e, BANG + 2.4, BANG + 2.8) * (1 - smooth(e, BANG + 3.9, BANG + 4.25))
-    if (r2) {
-      J.rear = r2
-      J.yaw = toCam * 0.95
-      J.roll = Math.sin(e * 5) * 0.16
-    }
-    J.lid = e > BANG + 4.4 ? 0.9 * (ph4 % 4 < 2 ? 1 : 0) : J.lid
+  if (e > BANG + 0.6) {
+    wag = Math.max(wag, 1.2)
+    J.jaw = Math.max(J.jaw, 0.34)
+    playbow(BANG + 0.85, BANG + 2.7)
+    look(BANG + 4.5, toCam + 0.55, 0.1, BANG + 5.1)
+    look(BANG + 5.05, toCam - 0.5, -0.12, BANG + 5.7)
   }
+  /* a wiggle of the bottom before each hop */
   if (crouch) {
-    J.hy -= 0.3 * crouch
-    J.hf -= 0.17 * crouch
-    J.hb -= 0.17 * crouch
-    J.pitch += 0.18 * crouch
-    J.bow += 0.12 * crouch
-    J.f = L.rest().f
+    const w = air < 0 && (e < J1 || (e > J1 + HOP && e < J2) || (e > JB + 0.6 && e < J3)) ? crouch : 0
+    J.hy -= 0.2 * crouch
+    J.hf -= 0.13 * crouch
+    J.hb -= 0.1 * crouch
+    J.pitch += 0.1 * crouch
+    J.rx = (J.rx || 0) + Math.sin(e * 24) * 0.09 * w
+    J.yaw = mix(J.yaw, toCam * 0.35, crouch * (back ? 0 : 1))
+    J.f = F0
   }
+  J.tail = Math.sin(t * 13) * wag
+  J.rx = (J.rx || 0) + Math.sin(t * 13 + 0.6) * 0.035 * wag
+  J.sway = 0.35
   let tip = 0
   if (air >= 0) {
     const q = air,
-      go = smooth(q, 0, 0.3) * (1 - smooth(q, 0.72, 1))
-    up = 1
+      go = smooth(q, 0, 0.3) * (1 - smooth(q, 0.7, 1)),
+      d = back ? -0.45 : 1
     J.f = [
-      [0.16, 0.32 * go, 0.24 + 0.42 * go],
-      [-0.16, 0.4 * go, 0.24 + 0.34 * go],
-      [0.16, 0.16 * go, -0.78 - 0.36 * go],
-      [-0.16, 0.08 * go, -0.78 - 0.42 * go],
+      [0.18, 0.2 * go, 0.24 + 0.24 * go * d],
+      [-0.18, 0.25 * go, 0.24 + 0.19 * go * d],
+      [0.18, 0.1 * go, -0.78 - 0.2 * go * d],
+      [-0.18, 0.06 * go, -0.78 - 0.25 * go * d],
     ]
-    J.shoe = [-0.5 * go, -0.5 * go, 0.9 * go, 0.9 * go]
-    J.hy = 1.3
-    J.hz = 0.68
-    J.hf = 0.74
-    J.hb = 0.68
-    J.pitch = mix(-0.32, 0.2, q)
-    J.jaw = 0.5
-    J.yaw = toCam * 0.8
+    J.shoe = [-0.35 * go, -0.35 * go, 0.55 * go * d, 0.55 * go * d]
+    J.hy = 1.2
+    J.hz = 0.6
+    J.hf = 0.68
+    J.hb = 0.65
+    J.pitch = back ? -0.12 : mix(-0.16, 0.12, q)
+    J.jaw = back ? 0.06 : 0.3
+    J.yaw = toCam * (back ? 0.8 : 0.4)
     J.roll = 0
-    J.sway = 1
     J.lid = 0
-    tip = mix(-0.42, 0.34, q)
+    J.sway = 1
+    tip = back ? mix(-0.1, 0.06, q) : mix(-0.24, 0.17, q)
   }
-  for (const k of ['hy', 'hz', 'hx', 'yaw', 'pitch', 'roll', 'hf', 'hb', 'bow'])
-    J[k] = spring(b, k, J[k], dt, k === 'yaw' || k === 'roll' ? 12 : 17, 0.62)
+  for (const k of ['hy', 'hz', 'hx', 'yaw', 'pitch', 'roll', 'hf', 'hb', 'bow', 'zb'])
+    J[k] = spring(b, k, J[k], dt, k === 'roll' ? 26 : k === 'yaw' ? 13 : 16, 0.72)
   J.jaw = spring(b, 'jaw', J.jaw, dt, 24, 0.6)
   tip = spring(b, 'tip', tip, dt, 14, 0.8)
   const vy = (R.y - (s.py ?? R.y)) / Math.max(dt, 0.001)
@@ -694,14 +774,12 @@ function dancing(dt, t) {
   J.pomz = spring(b, 'pomz', clamp((b.v.roll || 0) * 0.14, -0.8, 0.8), dt, 15, 0.22)
   J.ear += spring(b, 'er', clamp(vy * 0.05, -0.5, 0.5), dt, 16, 0.35)
   L.G.position.copy(R)
-  L.G.rotation.set(0, s.yaw + spin, 0)
+  L.G.rotation.set(0, s.yaw, 0)
   if (tip) {
     dQ.setFromAxisAngle(dB.set(1, 0, 0), tip)
     L.G.quaternion.multiply(dQ)
     /* turn about the middle of the body, not the feet */ dC.set(0, 0.8 * K, -0.27 * K)
-    dB.copy(dC)
-      .applyQuaternion(L.G.quaternion)
-      .sub(dC.applyAxisAngle(UP3, s.yaw + spin))
+    dB.copy(dC).applyQuaternion(L.G.quaternion).sub(dC.applyAxisAngle(UP3, s.yaw))
     L.G.position.sub(dB)
   }
   L.G.visible = e > IN - 0.02
@@ -932,7 +1010,8 @@ function tidy(s, dt) {
   }
 }
 const fA = V(0, 0, 0),
-  fB = V(0, 0, 0)
+  fB = V(0, 0, 0),
+  win2 = (e, a, b) => smooth(e, a, a + 0.5) * (1 - smooth(e, b - 0.5, b))
 function filming(t) {
   const s = epic,
     e = s.t,
@@ -948,25 +1027,22 @@ function filming(t) {
     )
     q2.set(s.P[1].x + (tl ? -0.1 : 0), mix(0.8, 1.7, k), s.P[1].z)
   } else if (e < FACE - 0.12) {
-    /* run beside it */ const q = span(e, J2, J2 + 1.05),
-      d = tl ? 10.6 : 8.4
-    fA.copy(g)
-    fA.y =
-      mix(s.P[0].y, s.P[2].y, smooth(e, J1, J2 + 0.8)) +
-      (tl ? 1.3 : 1.35) * K +
-      Math.max(0, g.y - mix(s.P[0].y, s.P[2].y, smooth(e, J1, J2 + 0.8))) * 0.4
+    /* stay beside it, and let it be the one that moves */ const d = tl ? 10.2 : 8
+    fA.set(g.x, s.gy + (tl ? 1.22 : 1.25) * K + (g.y - s.gy) * 0.3, g.z)
     if (e < IN + 1.2) fA.x = Math.max(fA.x, s.P[0].x - 0.3)
-    fB.copy(s.fo || fA)
-    const w = s.fc !== 1 ? 1 : 1 - Math.exp(-6 * 0.016)
-    fB.lerp(fA, w)
-    s.fo = fB.clone()
-    s.fc = 1
+    if (s.fc !== 1) {
+      ;(s.fo ??= V(0, 0, 0)).copy(fA)
+      s.fc = 1
+    }
+    s.fo.lerp(fA, 1 - Math.exp(-5 * (s.dt || 0.016)))
+    fB.copy(s.fo)
+    const k = smooth(e, J1, J3)
     q1.set(
-      fB.x + mix(1.3, 2.1, smooth(e, J1, J2 + 1)),
-      fB.y + mix(0.1, -0.75, smooth(e, J2 - 0.2, J2 + 0.5)),
-      fB.z + d - Math.sin(q * Math.PI) * -0.8,
+      fB.x + mix(1.2, 2, k),
+      fB.y + mix(0.15, -0.35, k),
+      fB.z + d - win2(e, J1 + HOP, J2) * 1.3 - win2(e, JB + 0.6, J3) * 1.1,
     )
-    q2.set(fB.x + (tl ? 0.1 : 0.45), fB.y + 0.1, fB.z)
+    q2.set(fB.x + (tl ? 0.12 : 0.4), fB.y - win2(e, J1 + HOP, J2) * 0.18, fB.z)
   } else if (e < DROP - 0.02) {
     /* face to face */ const k = ease(span(e, FACE - 0.12, DROP)),
       an = mix(0.42, 0.62, k),

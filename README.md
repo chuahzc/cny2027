@@ -20,7 +20,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 ## What's inside
 
 - **One shared tree.** Sixteen red packet designs, and it fills up with real wishes
-- **Lion dance 高桩舞狮.** A lion peeps out every few seconds. Tap it in time, and it leaps along high poles the Malaysian way, lights the firecrackers and shouts Huat ah!
+- **Lion dance 高桩舞狮.** A lion peeps out every few seconds. Tap it in time, and it plays along high poles like a curious puppy, the way Malaysian lions do, then lights the firecrackers and shouts Huat ah!
 - **12 zodiac animals** hiding by the river and in the tree, with hints if you're stuck
 - **A hidden fight** with the Nian monster 年兽
 - **A 2027 forecast** for each sign, with good months, careful months and notes by birth year (for fun only)
@@ -30,6 +30,8 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 
 <p>
   <img src="docs/images/lion-leap.jpg" width="49%" alt="The lion leaping between high poles over the river">
+  <img src="docs/images/lion-bow.jpg" width="49%" alt="The lion in a playful bow, chest down and tail up">
+  <img src="docs/images/lion-crackers.jpg" width="49%" alt="The lion standing tall beside a burning string of firecrackers">
   <img src="docs/images/lion-huat.jpg" width="49%" alt="The lion on its poles under big gold letters saying Huat ah">
 </p>
 
