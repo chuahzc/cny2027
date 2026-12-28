@@ -38,7 +38,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 <details>
 <summary>Spoiler: how to bring out the Nian</summary>
 
-Find all 12 animals, then tap each of the three goats once so they catch fire. 三羊开泰! After that you can replay it from the light bulb button. It needs the 3D version.
+Find all 12 animals (tap one to zoom in, tap it again to make it hop, and tap anywhere else to go back out), then tap each of the three goats once so they catch fire. 三羊开泰! After that you can replay it from the light bulb button. It needs the 3D version.
 
 <p>
   <img src="docs/images/nian.jpg" width="49%" alt="The Nian rises from the river">
@@ -147,7 +147,8 @@ cd cloudflare && npm install && npm run try   # try it on your own computer
 | The lion itself | `src/wushi.js` |
 | The lion dance, shot by shot | `src/dance.js` |
 | The peeping lion and the hints | `src/lion.js` |
-| Red packet designs | `src/packets.js` |
+| Red packet designs, and the note inside | `src/packets.js` |
+| How a red packet opens | `src/note.js` |
 | Forecast in English and in Chinese | `src/signs.js`, `src/detail.js`, `src/zh.js` |
 | The picture version for phones without 3D | `src/flat.js` |
 | Sound and music | `src/sfx.js`, and `cloudflare/public/bang.mp3` for the fireworks and firecrackers |
