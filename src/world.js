@@ -2503,6 +2503,7 @@ async function build() {
   })
 
   /* @include epic.js */
+  /* @include dance.js */
   /* frame */
   const q0 = V(0, 0, 0),
     vq = V(0, 0, 0),
@@ -3009,6 +3010,7 @@ async function build() {
     visit: see,
     leave,
     party: (n) => fire1(n),
+    wushi: dance,
     secret() {
       for (const i of [0, 1, 2]) power.add(i)
       return legend()

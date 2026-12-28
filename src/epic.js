@@ -291,6 +291,7 @@ async function legend() {
 }
 function finish() {
   if (!epic) return
+  if (epic.done) return epic.done()
   const s = epic
   epic = null
   power.clear()
@@ -325,6 +326,7 @@ const q3 = V(0, 0, 0),
   }
 /* called before the sheep are drawn */
 function act(dt, t) {
+  if (epic.play) return epic.play(dt, t)
   const s = epic
   s.t += dt
   const e = s.t,
@@ -601,6 +603,7 @@ function act(dt, t) {
 const q1 = V(0, 0, 0),
   q2 = V(0, 0, 0)
 function shoot(t) {
+  if (epic.film) return epic.film(t)
   const s = epic,
     e = s.t,
     B = 4.3,

@@ -228,6 +228,7 @@ $('sound').onclick = () => sfx.flipSound()
 
 /* @include zoo.js */
 
+/* @include wushi.js */
 /* @include hunt.js */
 
 /* @include flat.js */
