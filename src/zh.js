@@ -623,6 +623,8 @@ const MOREZH = [
 ]
 /* messages that come back from the server */
 const SERVERZH = {
+  'That wish is no longer on the tree.': '这个心愿已经不在树上了。',
+  'Only the person who sent it can edit it.': '只有写的人才能修改。',
   'The tree is busy. Try again in a minute.': '许愿树有点忙，一分钟后再试。',
   'That wish is too long.': '心愿太长了。',
   "That didn't arrive properly. Try again.": '没有送到，请再试一次。',

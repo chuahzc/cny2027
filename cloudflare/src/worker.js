@@ -224,6 +224,24 @@ export class Tree extends DurableObject {
       return reply({ wish: { id, text, name, at: now, design }, waiting: !shown, token: newCode }, 201)
     }
 
+    if (input.do === 'edit') {
+      // Only the device that sent a wish holds its code. Even the keeper can't put words in someone else's wish.
+      const old = Number.isSafeInteger(input.id) ? this.sql.exec('SELECT token, at, design FROM wishes WHERE id = ?', input.id).toArray()[0] : null
+      if (!old) return no('That wish is no longer on the tree.', 404)
+      if (!code || !old.token || code !== old.token) return no('Only the person who sent it can edit it.', 403)
+      const text = clean(input.text)
+      const name = clean(input.name)
+      const design = Number.isInteger(input.design) && input.design >= 0 && input.design < 16 ? input.design : old.design
+      const bad = problem(text, name)
+      if (bad) return no(bad, 400)
+      // With checkFirst on, new words wait for the keeper again.
+      const shown = settings.checkFirst ? 0 : 1
+      this.sql.exec('UPDATE wishes SET text = ?, name = ?, design = ?, shown = ? WHERE id = ?', text, name, design, shown, input.id)
+      this.changed()
+      this.count()
+      return reply({ wish: { id: input.id, text, name, at: old.at, design }, waiting: !shown })
+    }
+
     if (input.do === 'approve' || input.do === 'remove') {
       const ids = (Array.isArray(input.ids) ? input.ids : []).filter(Number.isSafeInteger).slice(0, 500)
       if (!ids.length) return no('Nothing was chosen.', 400)

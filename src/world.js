@@ -2265,6 +2265,13 @@ async function build() {
     const ids = new Set(list.map((w) => w.id))
     for (let i = hung.length - 1; i >= 0; i--)
       if (!ids.has(hung[i].w.id) && hung[i] !== focus && !hung[i].w.pending) hung.splice(i, 1)
+    for (const f of hung) {
+      const w = list.find((w) => w.id === f.w.id)
+      /* edited: new words, maybe a new packet, same place */ if (w) {
+        f.w = w
+        f.cell = designOf(w)
+      }
+    }
     const have = new Set(hung.map((f) => f.w.id)),
       first = !hung.length
     for (const w of list.slice(0, FULL).reverse())

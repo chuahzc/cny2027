@@ -87,7 +87,7 @@ Open `cloudflare/src/settings.js` on GitHub and press the pencil. You can change
 
 Add `#keeper` to the end of your address and type your password. A **Delete** button appears next to every wish, and **Delete all wishes** clears the whole tree. Press **Sign out** when you're done.
 
-People can also remove their own wish, from the same phone or computer they sent it from. Links, phone numbers and blocked words are refused automatically. If people start posting rubbish, set `checkFirst` to `true` in the settings, and every new wish waits for you.
+People can also edit or remove their own wish, from the same phone or computer they sent it from. Open **Read wishes**, or tap their red packet. If they clear their browser data or use a private window, only the keeper can remove it. Everyone else's open page updates by itself in about 20 seconds. Links, phone numbers and blocked words are refused automatically. If people start posting rubbish, set `checkFirst` to `true` in the settings, and every new wish waits for you.
 
 ### Send personal greetings
 
@@ -189,3 +189,5 @@ The forecast, the goats and the countdown are for 2027. For another year you'd n
 页面最下面写着制作人的名字，分享之前记得换成你自己的：在 `cloudflare/public/index.html` 和 `src/page.html` 里找 `Built by`。
 
 要删除不好的心愿，在网址后面加上 `#keeper`，输入密码就可以，也可以按 **删除全部心愿** 一次清空。用完记得登出。**密码只放在 Cloudflare，千万不要写进这里的任何文件。**
+
+每个人都可以在自己的手机或电脑上修改或移除自己的心愿，其他人的页面大约 20 秒内会自动更新。

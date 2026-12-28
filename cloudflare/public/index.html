@@ -129,7 +129,7 @@ addEventListener('DOMContentLoaded',function(){var d=document.createElement('pre
 <button id="lion" tabindex="-1" aria-hidden="true"></button>
 <div id="hold" class="hud"><p data-zh="往上一甩，抛上树！">Flick it up into the tree</p><div><button class="btn line" id="forme" data-zh="帮我抛">Throw it for me</button><button class="btn line" id="back" data-zh="放回去">Put it back</button></div></div>
 <div id="foundit" class="hud"><p id="fname"></p><p id="hz2" class="hz" lang="zh" aria-hidden="true"></p><p id="fsub"></p><div><button class="btn line" id="fmore" data-zh="继续找">Keep looking</button><button class="btn" id="fsign"></button></div></div>
-<div id="reader" class="hud"><div><button class="btn line" id="prev" data-zh="上一个">Previous</button><button class="btn line" id="next" data-zh="下一个">Next</button><button class="btn line" id="all" data-zh="全部心愿">All wishes</button><button class="btn" id="done" data-zh="完成">Done</button></div></div>
+<div id="reader" class="hud"><div><button class="btn line" id="prev" data-zh="上一个">Previous</button><button class="btn line" id="next" data-zh="下一个">Next</button><button class="btn line" id="all" data-zh="全部心愿">All wishes</button><button class="btn line" id="redo" data-zh="修改" hidden>Edit</button><button class="btn" id="done" data-zh="完成">Done</button></div></div>
 <div id="flash"></div><div id="epic"><p id="ebig" lang="zh"></p><p id="esub" role="status"></p><button id="eskip" data-zh="跳过">Skip</button></div>
 <div id="show" aria-hidden="true"><canvas id="showc" aria-hidden="true"></canvas><button id="sskip" data-zh="跳过">Skip</button></div><p id="showt" class="sr" role="status"></p>
 <section id="note3d" role="status" hidden><b></b><p></p><p id="best"></p><ol id="how3d" hidden></ol><div class="acts"><button class="btn line" id="how3" ></button><button class="btn" id="ok3d" data-zh="好的">OK</button></div></section>
@@ -236,7 +236,7 @@ dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-he
  <p class="small err" id="werr" role="alert"></p><label for="wname" data-zh="你的名字">Your name</label><input id="wname" maxlength="24" autocomplete="off">
  <p class="lab" id="pl" data-zh="选一个红包装起来">Choose the red packet it goes in</p><div id="picks" role="radiogroup" aria-labelledby="pl"></div>
  <p class="small" id="wwarn"></p>
- <div class="acts"><button class="btn line" type="button" id="wclose" data-zh="先不要">Not now</button><button class="btn" data-zh="拿起来">Pick it up</button></div></form></dialog>
+ <div class="acts"><button class="btn line" type="button" id="wclose" data-zh="先不要">Not now</button><button class="btn" id="wgo" data-zh="拿起来">Pick it up</button></div></form></dialog>
 
 <dialog id="greet" aria-labelledby="gh"><form id="gform"><button type="button" class="x" id="gclose" aria-label="Close" data-zha="关闭">×</button><h2 id="gh" tabindex="-1" autofocus data-zh="送红包祝福">Send a greeting</h2><p data-zh="对方打开链接，会看到写着自己名字和你祝福的红包。">They open your link and find a red packet with their name and your message.</p>
  <label for="gto" data-zh="对方的名字">Their name</label><input id="gto" maxlength="24" autocomplete="off"><label for="gfrom" data-zh="你的名字">Your name</label><input id="gfrom" maxlength="24" autocomplete="off"><label for="gmsg" data-zh="你想说的话（可以不写）">Your message (optional)</label><textarea id="gmsg" rows="2" maxlength="120"></textarea>
@@ -1636,6 +1636,8 @@ const MOREZH = [
 ]
 /* messages that come back from the server */
 const SERVERZH = {
+  'That wish is no longer on the tree.': '这个心愿已经不在树上了。',
+  'Only the person who sent it can edit it.': '只有写的人才能修改。',
   'The tree is busy. Try again in a minute.': '许愿树有点忙，一分钟后再试。',
   'That wish is too long.': '心愿太长了。',
   "That didn't arrive properly. Try again.": '没有送到，请再试一次。',
@@ -2562,9 +2564,15 @@ const wall = {
         design: 3,
         card: c,
       })),
-      ...[...wall.mine.map((w) => wall.list.find((x) => x.id === w.id) || { ...w, wait: true }), ...wall.shown].sort(
-        (a, b) => b.at - a.at,
-      ),
+      ...[
+        ...wall.mine.map(
+          (w) =>
+            wall.list.find(
+              (x) => x.id === w.id && x.wait && x.text === w.text && x.name === w.name && x.design === w.design,
+            ) || { ...w, wait: true },
+        ),
+        ...wall.shown,
+      ].sort((a, b) => b.at - a.at),
     ]
     drawWall()
     world?.sync(wall.list)
@@ -2588,6 +2596,7 @@ const wall = {
         wall.total = d.total
         wall.v = ''
       } else {
+        const was = wall.down
         const r = await fetch(
           'api?v=' + (wall.v || '') + (wall.mine.length ? '&mine=' + wall.mine.map((w) => w.id).join() : ''),
         )
@@ -2598,6 +2607,7 @@ const wall = {
         notes()
         if (d.gone?.length)
           ((wall.mine = wall.mine.filter((w) => !d.gone.includes(w.id))), mem.set('cny-mine', wall.mine))
+        if (d.same && !d.gone?.length && was === false) return
         if (!d.same) {
           wall.shown = d.wishes
           wall.total = d.total
@@ -2649,6 +2659,36 @@ const wall = {
       return true
     } catch {
       return L('No connection, so it was not saved.', '没有网络，心愿还没存到。')
+    }
+  },
+  /* only the device that sent a wish can change it */
+  own: (w) => !!w && !w.card && !w.pending && !!(hosted ? wall.codes[w.id] : String(w.id)[0] === 'l'),
+  async edit(w, to) {
+    if (!hosted) {
+      mem.set(
+        'river-local',
+        mem.get('river-local', []).map((x) => (x.id === w.id ? { ...x, ...to } : x)),
+      )
+      await wall.load()
+      return true
+    }
+    try {
+      const r = await post({ do: 'edit', id: w.id, token: wall.codes[w.id] || '', ...to }),
+        d = await r.json().catch(() => ({}))
+      if (!r.ok) {
+        const m = d.error || 'The tree is busy. Try again in a minute.'
+        return L(m, SERVERZH[m] || m)
+      }
+      wall.shown = wall.shown.filter((x) => x.id !== w.id)
+      wall.mine = wall.mine.filter((x) => x.id !== w.id)
+      if (d.waiting) wall.mine.unshift({ id: w.id, at: w.at, ...to })
+      else wall.shown.push({ ...d.wish })
+      mem.set('cny-mine', wall.mine)
+      wall.v = ''
+      await wall.load()
+      return true
+    } catch {
+      return L('No connection, so it was not saved.', '没有网络，还没存到。')
     }
   },
   async keep(what, ids) {
@@ -2855,11 +2895,10 @@ function drawWall() {
         w,
         w.card
           ? [[L('Remove', '移除'), 'drop']]
-          : wall.key
-            ? [[L('Delete', '删除'), 'remove']]
-            : wall.codes[w.id] || String(w.id)[0] === 'l'
-              ? [[L('Remove', '移除'), 'remove']]
-              : [],
+          : [
+              ...(wall.own(w) ? [[L('Edit', '修改'), 'edit']] : []),
+              ...(wall.key ? [[L('Delete', '删除'), 'remove']] : wall.own(w) ? [[L('Remove', '移除'), 'remove']] : []),
+            ],
       ),
     ),
   )
@@ -2869,7 +2908,7 @@ function drawWall() {
       : (wall.check
           ? L('Each wish is checked before everyone can see it.', '每个心愿审核后，大家才看得到。')
           : L('Everyone with this link can read these.', '有这个链接的人都看得到。')) +
-        L(' You can remove your own from this device.', '你可以在这台设备移除自己的心愿。')
+        L(' You can edit or remove your own from this device.', '你可以在这台设备修改或移除自己的心愿。')
     : L(
         'This is the preview, so what you hang stays on this device. On your own site, everyone sees new wishes straight away, and you can delete any of them.',
         '这是预览版，心愿只留在这台设备。放上你的网站后，新心愿大家马上看得到，你也可以删除任何一个。',
@@ -2893,6 +2932,10 @@ const listTap = async (e) => {
   const r = e.target.closest('[data-act]'),
     b = e.target.closest('[data-id]')
   if (r) {
+    if (r.dataset.act === 'edit') {
+      $('wall').close()
+      return editWish(wall.list.find((w) => String(w.id) === r.dataset.for))
+    }
     if (r.dataset.act !== 'approve' && !r.dataset.sure) {
       r.dataset.sure = 1
       r.textContent = L('Sure?', '确定？')
@@ -2918,7 +2961,9 @@ $('qall').onclick = () =>
     'approve',
     wall.queue.map((w) => w.id),
   )
-let at = -1
+let at = -1,
+  reading = null,
+  editing = null
 function openWish(id) {
   const l = shown.length ? shown : wall.list
   at = l.findIndex((w) => w.id === id)
@@ -2926,6 +2971,10 @@ function openWish(id) {
   if (!w) return
   $('wall').close()
   if (w.card) return openCard(w.card.to, w.card.from, w.card.msg, true)
+  const own = wall.own(w)
+  $('redo').hidden = !own
+  $('all').hidden = own
+  reading = w
   if (world) world.look(id, w)
   else say(w.text + (w.name ? ' ' + w.name : ''))
 }
@@ -3012,9 +3061,32 @@ const writeWish = () => {
   fitWish()
   ask('wtext')
 }
-$('toss').onclick = () => {
-  $('wtext').value = ''
+/* the same form writes a new wish and changes an old one */
+const formFor = (w) => {
+  if (editing && !w) choose(clamp8(usual))
+  if (!editing && w) usual = picked
+  editing = w || null
+  $('wtext').value = w ? w.text : ''
+  $('wname').value = w ? w.name || '' : mem.get('river-name', '')
+  if (w) choose(designOf(w))
+  $('wh').textContent = w ? L('Edit your wish', '修改心愿') : L('Write your wish', '写下心愿')
+  $('wclose').textContent = w ? L('Cancel', '取消') : L('Not now', '先不要')
+  $('wgo').textContent = w ? L('Save', '保存') : L('Pick it up', '拿起来')
   $('werr').textContent = ''
+}
+let usual = 0
+const editWish = (w) => {
+  if (!wall.own(w)) return
+  world?.blur()
+  formFor(w)
+  writeWish()
+}
+$('redo').onclick = () => editWish(wall.list.find((w) => w.id === reading?.id))
+$('wish').addEventListener('close', () => {
+  if (editing) formFor(null)
+})
+$('toss').onclick = () => {
+  formFor(null)
   writeWish()
 }
 $('wclose').onclick = () => $('wish').close()
@@ -3036,6 +3108,27 @@ $('wform').onsubmit = async (e) => {
   if (bad) {
     if (!text) nudge()
     ask(text && !name ? 'wname' : 'wtext', true)
+    return
+  }
+  if (editing) {
+    const w = editing,
+      b = $('wgo')
+    b.disabled = true
+    const r = await wall.edit(w, { text, name, design: picked })
+    b.disabled = false
+    if (r !== true) {
+      $('werr').textContent = r
+      return
+    }
+    $('wish').close()
+    sfx.chime()
+    const now = wall.list.find((x) => x.id === w.id)
+    say(
+      now?.wait
+        ? L('Saved. Everyone sees it once it\u2019s checked.', '存好了，审核后大家就看得到。')
+        : L('Saved. Your wish is updated.', '存好了，心愿已更新。'),
+      3200,
+    )
     return
   }
   mem.set('river-name', name)
@@ -3160,10 +3253,36 @@ if (hosted && location.hash === '#keeper') {
   } catch {}
   ;(k ? signIn(k) : Promise.resolve()).then(keeperOpen)
 }
-if (hosted)
+/* news from everyone else: new, edited and removed wishes. Every 20 seconds, once a minute on a page nobody has touched for 10 minutes, and at once when someone comes back to the tab */
+if (hosted) {
+  let used = Date.now(),
+    last = used
+  const news = () => {
+    /* never redraw the list while someone is answering "Sure?" */ if (
+      document.hidden ||
+      world?.phase ||
+      document.querySelector('#wall [data-sure="1"]')
+    )
+      return
+    last = Date.now()
+    wall.load()
+  }
+  for (const e of ['pointerdown', 'keydown'])
+    addEventListener(
+      e,
+      () => {
+        used = Date.now()
+      },
+      { passive: true, capture: true },
+    )
   setInterval(() => {
-    if (!document.hidden && !world?.phase) wall.load()
-  }, 45000)
+    const now = Date.now()
+    if (now - last >= (now - used > 6e5 ? 59e3 : 19e3)) news()
+  }, 5000)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - last > 3000) news()
+  })
+}
 
 
 /* ---------- opening a red packet: the flap lifts, a note slides out, and the wish is written on it ---------- */
@@ -10181,6 +10300,13 @@ async function build() {
     const ids = new Set(list.map((w) => w.id))
     for (let i = hung.length - 1; i >= 0; i--)
       if (!ids.has(hung[i].w.id) && hung[i] !== focus && !hung[i].w.pending) hung.splice(i, 1)
+    for (const f of hung) {
+      const w = list.find((w) => w.id === f.w.id)
+      /* edited: new words, maybe a new packet, same place */ if (w) {
+        f.w = w
+        f.cell = designOf(w)
+      }
+    }
     const have = new Set(hung.map((f) => f.w.id)),
       first = !hung.length
     for (const w of list.slice(0, FULL).reverse())
