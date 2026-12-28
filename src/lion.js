@@ -81,7 +81,7 @@ const lion = (() => {
     ready = true
   }
   setTimeout(() => {
-    pic.src = 'lion.webp?3'
+    pic.src = 'lion.webp?4'
   }, 2500)
 
   /* ---- peeping out ---- */
@@ -784,7 +784,7 @@ const lion = (() => {
   return {
     play: () => {
       if (!ready) {
-        pic.src = 'lion.webp?3'
+        pic.src = 'lion.webp?4'
         let n = 0
         const w = setInterval(() => {
           if (ready || ++n > 40) {

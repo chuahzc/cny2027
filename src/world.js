@@ -2879,7 +2879,7 @@ async function build() {
     if (raw < gap) return
     last = now
     shownMs += (raw - shownMs) * 0.06
-    if (!cover && raw < 400 && fr++ > (small ? 90 : 30)) {
+    if (!cover && !epic?.play && raw < 400 && fr++ > (small ? 90 : 30)) {
       acc += raw
       if (++cnt >= 40) {
         const ms = acc / cnt

@@ -328,6 +328,10 @@ async function dance(end) {
     n: 0,
     t: 0,
     lit: 0,
+    clk: 0,
+    ms: 16,
+    thin: 0,
+    fn: s.fn || s.L.FN,
     shake: 0,
     end,
     play: dancing,
@@ -447,6 +451,18 @@ function dancing(dt, t) {
     { L, K } = s,
     b = s.b
   s.t += dt
+  /* on a slow device, draw the fur in fewer layers */ {
+    const now = performance.now(),
+      g = now - (s.clk || now)
+    s.clk = now
+    if (g > 0 && g < 400) {
+      s.ms = (s.ms ?? 16) + (g - (s.ms ?? 16)) * 0.08
+      if (s.ms > 25 && (s.thin = (s.thin || 0) + 1) > 14 && s.fn > 4) {
+        s.thin = 0
+        s.fn = L.layers(s.fn - 2)
+      }
+    }
+  }
   const e = s.t
   s.shake *= Math.exp(-dt * 3.4)
   nextFw = t + 6
@@ -954,12 +970,12 @@ function filming(t) {
   } else if (e < DROP - 0.02) {
     /* face to face */ const k = ease(span(e, FACE - 0.12, DROP)),
       an = mix(0.42, 0.62, k),
-      d = mix(tl ? 5.6 : 3.9, tl ? 4.9 : 3.3, k)
+      d = mix(tl ? 6.5 : 4.9, tl ? 5.8 : 4.3, k)
     s.fc = 0
     fA.copy(s.R[2]).addScaledVector(s.u, 0.6 * K)
     fA.y += 1.2 * K
     q2.copy(fA)
-    q2.y += 0.02
+    q2.y += 0.1
     q1.set(fA.x + Math.sin(an) * d * 0.9, fA.y + mix(-0.1, 0.25, k), fA.z + Math.cos(an) * d)
   } else if (e < BANG) {
     /* up with the flame */ const k = ease(span(e, FIRE + 0.2, ENDF)),
