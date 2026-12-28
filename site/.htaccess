@@ -1,0 +1,23 @@
+DirectoryIndex index.php index.html
+Options -Indexes
+# Nobody can open the settings file, or any backup copy of it, from the web.
+<FilesMatch "(?i)(config|\.(bak|old|orig|save|swp|tmp|txt|zip|sqlite)$|~$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+# Keep the main site's rewrite rules out of this folder.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+</IfModule>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+    Header set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/three@0.180.0/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  </FilesMatch>
+</IfModule>

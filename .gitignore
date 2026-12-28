@@ -1,0 +1,14 @@
+# Your password and everyone's wishes. These must never reach GitHub.
+site/config.php
+config.php
+site/data/*
+!site/data/.htaccess
+*.sqlite
+*.sqlite-*
+
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+.wrangler/
+.dev.vars*

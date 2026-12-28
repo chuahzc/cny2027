@@ -1,0 +1,12 @@
+{
+  "name": "wishing-tree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "try": "wrangler dev",
+    "go-live": "wrangler deploy",
+    "set-password": "wrangler secret put KEEPER_PASSWORD"
+  },
+  "devDependencies": { "wrangler": "4.177.0" },
+  "engines": { "node": ">=22.19.0" }
+}

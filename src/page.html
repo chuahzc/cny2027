@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Year of the Goat Wishing Tree</title>
+<meta name="claude:search" content="An interactive 3D Chinese New Year wishing tree for 2027, the Year of the Goat. Write a wish on a red packet, tie it to a mandarin and flick it into the branches, read other people's wishes, find twelve little zodiac animals hidden around the scene, and read a 2027 forecast for each sign.">
+<meta name="river-host" content="">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Write a wish on a red packet, throw it into the tree, and read everyone else's. Then find the twelve zodiac animals hiding around it.">
+<!-- share -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&family=Ma+Shan+Zheng&display=swap">
+<style>
+:root{color-scheme:dark;--night:#071c2c;--azure:#174f73;--jade:#2f8f7a;--gold:#e0b562;--silk:#f3ecd2;--red:#c9301f;--celadon:#e4eee6;--ink:#0d2a3b;--han:'Ma Shan Zheng','Kaiti SC','STKaiti','Noto Serif SC',serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#061826,#12465e 58%,#0a2a3c);color:var(--silk);font:18px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:500}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+html:lang(zh-Hans) body{font-family:'Alegreya Sans','PingFang SC','Noto Sans SC','Noto Sans CJK SC','Microsoft YaHei','Heiti SC',system-ui,sans-serif;line-height:1.6;font-variant-numeric:lining-nums}html:lang(zh-Hans) :is(#pick,#wish,#greet) h2{margin-bottom:10px}
+html:lang(zh-Hans) :is(h1,h2,#hold p,#fname,#say){font-family:var(--han);font-weight:400;letter-spacing:.02em}
+html:lang(zh-Hans) :is(h3,.lead .how,.ages b,.mon b){font-family:inherit;font-weight:700}
+html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) #say{font-size:26px}html:lang(zh-Hans) .lead .how{font-size:20px;line-height:1.5}html:lang(zh-Hans) .body h3{font-size:21px}html:lang(zh-Hans) .ages b{font-size:20px}html:lang(zh-Hans) .mon b{font-size:18px}
+#stage{position:fixed;inset:0;touch-action:none;opacity:0;transition:opacity 1.2s}
+#stage.on{opacity:1}
+#stage canvas{display:block;width:100%;height:100%}
+#silk{position:fixed;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,#0000 1px 3px)}
+#ui{position:fixed;inset:0;pointer-events:none;padding:clamp(18px,4vh,44px) clamp(18px,4vw,60px) clamp(20px,4.500vh,44px);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .4s;background:linear-gradient(90deg,#05162499,#05162400 46%)}
+#ui button{pointer-events:auto}
+.seal{pointer-events:auto}.head{display:flex;gap:18px;align-items:flex-start}
+.scroll4{font:400 clamp(38px,6.200vh,64px)/1.04 var(--han);writing-mode:vertical-rl;color:var(--silk);text-shadow:0 2px 18px #05162490;display:flex;align-items:center;gap:12px}
+.seal{writing-mode:horizontal-tb;font-size:19px;line-height:1;background:var(--red);color:var(--silk);width:32px;padding:6px 0;text-align:center;border-radius:4px}
+.head h1{font-size:clamp(30px,4.400vw,58px);line-height:1.04;max-width:6.600em;text-shadow:0 2px 18px #05162490}
+.head p{margin-top:10px;max-width:14.500em;text-shadow:0 1px 10px #051624}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.by{margin:12px 0 0;font-size:15px;line-height:24px;text-shadow:0 1px 8px #051624,0 0 3px #051624}.by a{color:var(--silk);pointer-events:auto;display:inline-block;text-underline-offset:3px}.by .own{margin-left:14px;color:#ffd98a}
+.btn{min-height:50px;padding:0 24px;border-radius:8px;font-weight:700;font-size:18px;background:var(--red);color:#fff7e2;display:inline-flex;align-items:center;justify-content:center}
+.btn.line{background:#0a2a3ccc;box-shadow:inset 0 0 0 1.500px var(--gold)}
+#sound{position:fixed;right:18px;top:18px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}
+#lang{position:fixed;right:18px;top:74px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;color:var(--gold);font-weight:700;font-size:17px;line-height:1;pointer-events:auto}#greetb{position:fixed;right:18px;top:130px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}#greetb svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}.epic #ui,.epic #sound,.epic #greetb,.epic #lang{opacity:0;pointer-events:none}.epic #ui button{pointer-events:none}
+#epic{position:fixed;inset:0;pointer-events:none;visibility:hidden}.epic #epic{visibility:visible}#epic::before,#epic::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#02070c;transition:transform .5s}#epic::before{top:0;transform:translateY(-100%)}#epic::after{bottom:0;transform:translateY(100%)}.epic #epic::before,.epic #epic::after{transform:none}
+#ebig{position:absolute;left:0;right:0;top:12vh;text-align:center;font:400 clamp(54px,13vmin,128px)/1.05 var(--han);color:#ffe08a;text-shadow:0 0 28px #ff5a18,0 3px 0 #8c1a0a,0 0 6px #5a0f05;animation:ebig .32s cubic-bezier(.2,1.6,.4,1)}@keyframes ebig{from{transform:scale(2.2);opacity:0}}
+#esub{position:absolute;left:16px;right:16px;bottom:11.500vh;z-index:1;text-align:center;font:500 clamp(21px,3.400vmin,32px)/1.250 Alegreya,var(--han),serif;text-shadow:0 1px 10px #000,0 0 4px #000}
+#eskip{position:absolute;right:16px;bottom:calc(4.500vh - 22px);z-index:1;min-height:44px;padding:0 14px;font-size:16px;color:#d9e4e0;pointer-events:auto}#flash{position:fixed;inset:0;background:radial-gradient(circle at 46% 42%,#fffdf0,#ffd98a 60%,#ff9a3c);opacity:0;pointer-events:none}
+.throwing #greetb,.reading #greetb,.finding #greetb,.throwing #lang,.reading #lang,.finding #lang{opacity:0;pointer-events:none}
+#sound svg{width:22px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#sound .mu,#sound .no{display:none}#sound[data-mode="2"]{background:var(--gold)}#sound[data-mode="2"] svg{stroke:var(--ink)}#sound[data-mode="2"] .mu{display:inline}#sound[data-mode="2"] .sp{display:none}#sound[data-mode="0"] .no{display:inline}#sound[data-mode="0"] .wv{display:none}
+.throwing #ui,.throwing #sound{opacity:0;pointer-events:none}.throwing #ui button{pointer-events:none}
+#slip{position:fixed;left:0;top:0;max-width:min(270px,70vw);background:var(--red);color:#fff3d2;padding:9px 16px 10px;border-radius:4px;font:500 21px/1.22 Alegreya,var(--han),serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:0 8px 24px #04121c80}
+#slip.on{opacity:1}#slip b{display:block;font:500 16px/1.300 'Alegreya Sans',sans-serif;color:#ffd98a;margin-top:3px}
+.hud{position:fixed;left:0;right:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:0 16px;text-align:center;pointer-events:none}
+.hud button{pointer-events:auto}
+#hold{top:max(26px,4vh)}.holding #hold{display:flex;animation:hudin .4s .45s both}@keyframes hudin{from{opacity:0}}
+#hold p{font:500 clamp(25px,5.500vw,34px)/1.120 Alegreya,serif;text-shadow:0 1px 14px #051624,0 0 5px #051624}
+#hold div,#reader div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.hud .btn{min-height:46px;font-size:17px;padding:0 18px}@media(max-width:480px){#reader div{gap:7px;flex-wrap:nowrap}#reader .btn{padding:0 12px;font-size:16px;white-space:nowrap}}
+#reader{bottom:max(26px,4vh)}.reading #reader{display:flex}
+.reading #ui,.finding #ui{opacity:0}.reading #ui button,.finding #ui button{pointer-events:none}
+#foundit{bottom:max(26px,4vh)}.finding #foundit{display:flex;animation:hudin .4s .5s both}#foundit div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#fname{font:500 clamp(28px,6vw,38px)/1.080 Alegreya,serif;text-shadow:0 1px 14px #051624,0 0 5px #051624}#fsub{text-shadow:0 1px 8px #051624,0 0 4px #051624;}
+#hunt{margin-top:12px;text-align:left;display:block;padding:8px 12px 7px;border-radius:8px;background:#0a2a3cb8;color:var(--silk);box-shadow:inset 0 0 0 1px #e0a94588}.hz{display:flex;gap:2px;font:400 21px/1.050 var(--han)}.hz i{font-style:normal;opacity:.42}.hz .got{opacity:1;color:#ffc93c}#hn{font-size:16px}#hz2{justify-content:center;gap:4px;font-size:25px;text-shadow:0 1px 8px #051624;background:#0a2a3cb8;border-radius:8px;padding:7px 12px}#hz2 i:not(.got){opacity:.4}#fsub{margin:0}@media(max-width:700px){#hz{display:none}#hunt{margin-top:9px;padding:6px 11px}}
+#say{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);font:500 22px/1.300 Alegreya,serif;text-align:center;width:min(420px,88vw);opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 1px 12px #051624,0 0 4px #051624}
+#say.on{opacity:1}
+@media(max-width:700px){
+ #ui{background:linear-gradient(#051624c0,#05162400 34%,#05162400 72%,#051624c0)}
+ .head{padding-right:54px}.head h1{font-size:32px}.head p{font-size:17px;margin-top:6px}
+ .scroll4{font-size:27px;gap:7px}.seal{font-size:13px;width:22px;padding:4px 0}.head{gap:12px}.more{display:none}
+ #say{bottom:178px}
+ #ui{padding-bottom:max(8px,env(safe-area-inset-bottom))}.by{font-size:14px;margin-top:8px;text-align:center}.by .own{margin-left:10px}
+ .acts{gap:10px}.acts .btn{flex:1;padding:0 8px;font-size:17px}#ui #toss{flex:1 0 100%}
+}
+@media(max-height:520px){.scroll4,.head p{display:none}}
+</style>
+<div id="stage" role="img" aria-label="A blossom tree on a riverbank at night with red packets in its branches, zodiac animals hiding around it, a full moon and ink-wash hills" data-zha="夜里河边的一棵花树，枝上挂着红包，十二生肖藏在四周，天上有满月，远处是水墨山水"></div>
+<div id="silk"></div>
+<main id="ui">
+ <div class="head"><div class="scroll4" lang="zh" aria-hidden="true">羊年大吉<span class="seal">丁未</span></div>
+  <div><h1 data-zh="新春快乐">Happy Year of the Goat</h1><p id="count"></p><button id="hunt"><span id="hz" class="hz" lang="zh" aria-hidden="true"></span><span id="hn"></span></button></div></div>
+ <div class="foot"><div class="acts"><button class="btn" id="toss" data-zh="挂心愿">Hang a wish</button><button class="btn line" id="read1">Read the wishes</button><button class="btn line" id="find" data-zh="查生肖运程">Find my sign</button></div>
+  <p class="by"><span data-zh="灵感来自 ">Inspired by </span><a href="https://github.com/friedbeef1/christmas-globe" target="_blank" rel="noopener">Little Lights</a><span data-zh="，作者 James Yeang"> by James Yeang</span> <a href="https://github.com/chuahzc/cny2027#make-your-own" target="_blank" rel="noopener" class="own" data-zh="自己做一个">Make your own</a></p></div>
+</main>
+<button id="lang" lang="zh">中文</button>
+<button id="sound" data-mode="1"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sp"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wv" d="M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="no" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></g><path class="mu" d="M9 18V5l11-2v13M9 18a3 2.500 0 1 1-6 0 3 2.500 0 1 1 6 0M20 16a3 2.500 0 1 1-6 0 3 2.500 0 1 1 6 0"/></svg></button>
+<button id="greetb" aria-label="Send someone a greeting" title="Send someone a greeting" data-zha="送祝福给朋友"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2"/><path d="M5 7c3.500 4 10.500 4 14 0"/><circle cx="12" cy="10" r="1.600"/></svg></button>
+<div id="hold" class="hud"><p data-zh="往上一甩，抛上树！">Flick it up into the tree</p><div><button class="btn line" id="forme" data-zh="帮我抛">Throw it for me</button><button class="btn line" id="back" data-zh="放回去">Put it back</button></div></div>
+<div id="foundit" class="hud"><p id="fname"></p><p id="hz2" class="hz" lang="zh" aria-hidden="true"></p><p id="fsub"></p><div><button class="btn line" id="fmore" data-zh="继续找">Keep looking</button><button class="btn" id="fsign"></button></div></div>
+<div id="reader" class="hud"><div><button class="btn line" id="prev" data-zh="上一个">Previous</button><button class="btn line" id="next" data-zh="下一个">Next</button><button class="btn line" id="all" data-zh="全部心愿">All wishes</button><button class="btn" id="done" data-zh="完成">Done</button></div></div>
+<div id="flash"></div><div id="epic"><p id="ebig" lang="zh"></p><p id="esub" role="status"></p><button id="eskip" data-zh="跳过">Skip</button></div>
+<div id="slip"><span></span><b></b></div><p id="say" role="status"></p>
+
+<style>
+dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-height:none}
+.sheet{position:fixed;inset:0 auto 0 0;margin:0;width:min(520px,100vw);height:100dvh;background:var(--celadon);overflow:auto;overscroll-behavior:contain;box-shadow:0 0 60px #04121c;transform:translateX(-102%);transition:transform .45s cubic-bezier(.2,.8,.2,1),display .45s allow-discrete}
+.sheet[open]{transform:none}
+@starting-style{.sheet[open]{transform:translateX(-102%)}}
+.sheet::backdrop{background:#04121c40}
+.bar{position:sticky;top:0;z-index:2;background:var(--ink);padding:10px 12px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 44px;gap:2px;align-items:center}
+.bar button{height:44px;font:400 25px/1 var(--han);color:#bcd3cf;border-radius:6px}
+.bar button[aria-current=true]{background:var(--red);color:#fff3d2}
+.bar .x{font:400 28px/1 'Alegreya Sans',sans-serif;color:#fff}
+.lead{background:var(--red);color:#fff5dc;padding:22px 24px 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.big{font:400 118px/.95 var(--han);color:#ffd98a}
+.lead h2{font-size:44px;line-height:1}
+.lead p{margin-top:8px;font-size:18px}
+.lead .how{font:500 23px/1.220 Alegreya,serif;grid-column:1/-1;margin:0}
+.body{padding:22px 24px 40px}
+.body h3{font-size:25px;line-height:1.150;margin:30px 0 10px}
+.rate{display:grid;gap:14px}
+.rate>div{display:grid;grid-template-columns:74px 122px minmax(0,1fr);column-gap:10px;align-items:baseline}
+.rate dt{font-weight:700}
+.rate dd:last-child{grid-column:1/-1;font-size:17px}
+.stars{position:relative;display:inline-block;font-size:22px;line-height:1;letter-spacing:2px;color:#a9bfb6;white-space:nowrap}
+.stars i{position:absolute;left:0;top:0;overflow:hidden;color:var(--red);font-style:normal}
+.num{color:#40606b}
+.ages{list-style:none;display:grid;gap:2px}
+.ages li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;padding:11px 12px;margin:0 -12px;border-radius:6px}
+.ages li:nth-child(odd){background:#d3e3d8}
+.ages li.me{background:var(--ink);color:#f3ecd2}
+.ages b{font:700 23px/1.100 Alegreya,serif;display:block}
+.ages span{font-size:15px}
+.small{font-size:16px;color:#33525d}.small a{color:#8f1c10}
+#pick{padding:26px 24px 34px}
+#pick h2{font-size:34px;line-height:1.080}
+#pick label{display:block;margin:18px 0 6px;font-weight:700}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-height:50px;font-size:18px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);color-scheme:light}
+.wbar{position:sticky;top:0;z-index:2;background:var(--red);color:#fff5dc;padding:18px 24px 18px;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+.wbar h2{font-size:32px;line-height:1.080}.wbar p{font-size:17px}
+.wbar .x{width:44px;height:44px;font-size:30px;line-height:1;color:#fff}
+.wbody{padding:18px 24px 40px}
+.wbody input{width:100%;min-height:48px;font-size:18px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.wishes{list-style:none;margin:14px -12px 0;display:grid;gap:2px}
+.wishes li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;border-radius:6px}
+.wishes li:nth-child(odd){background:#d3e3d8}
+.wishes .go{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:11px 12px;min-height:56px}
+.wishes .pic{width:28px;height:40px;border-radius:2px;background-size:100% 100%;justify-self:center}
+.wishes .go div span{font:500 20px/1.220 Alegreya,serif;overflow-wrap:anywhere;display:block}
+.wishes .go small{font-size:16px;color:#33525d;overflow-wrap:anywhere}
+.wishes .rm{min-height:44px;padding:0 14px;color:#8f1c10;font-weight:700;font-size:16px;text-decoration:underline}
+.keeper{margin:0 0 22px}.keeper label{font-weight:700}#queue{margin-bottom:16px}#queue h3{margin-top:4px}.qh{display:flex;justify-content:space-between;align-items:center;gap:12px}#qlist{margin-bottom:22px}.wishes .yes{color:#11613f}#wclear{margin-top:12px;min-height:44px;text-decoration:underline;color:#33525d}
+.yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:112px;margin:12px 0 14px}.yr div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}.yr i{display:block;width:100%;border-radius:4px 4px 0 0;background:#8fb0a3}.yr span{font-size:13px;line-height:22px}
+.yr .best i,.mon .best em{background:var(--red)}.yr .good i,.mon .good em{background:#1f7a55}.yr .slow i,.mon .slow em{background:#b9730a}.yr .careful i,.mon .careful em{background:#0d2a39}
+.pts{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}.pts li::marker{color:var(--red)}.watch li::marker{color:#b9730a}
+.mon{list-style:none;margin:8px 0 0;padding:0}.mon li{padding:11px 0;border-top:1px solid #a9c4b7}.mon li>div{display:flex;justify-content:space-between;align-items:center;gap:12px}.mon b{font:500 19px/1.2 Alegreya,serif}.mon em{font-style:normal;font-weight:700;font-size:15px;line-height:1;color:#fff;background:#4c7264;padding:6px 10px;border-radius:4px;white-space:nowrap}.mon .slow em{background:#8a5200}.mon p{margin:3px 0 0}
+.say3{margin:8px 0 0;display:grid;gap:12px}.say3 dt{font-weight:700}.say3 dd{margin:0}
+.twelve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.twelve button{background:var(--red);color:#fff3d2;border-radius:6px;padding:12px 4px 10px;font-weight:700;font-size:17px}
+.twelve span{display:block;font:400 46px/1 var(--han);color:#ffd98a;margin-bottom:4px}
+:is(#wish,#greet){margin:auto;width:min(420px,92vw)}
+#wish::backdrop,#greet::backdrop,#hello::backdrop{background:#04121cb0}
+:is(#wish,#greet) form{background:var(--celadon);border-radius:10px;padding:24px 22px 22px;text-align:center}
+:is(#wish,#greet) h2{font-size:32px;line-height:1.080;margin-bottom:6px}
+.packet{position:relative;cursor:text;width:min(212px,58vw);aspect-ratio:.862;margin:12px auto;border-radius:6px;overflow:hidden;display:grid;place-items:center;padding:14px 0 34px}
+.packet canvas{position:absolute;inset:0;width:100%;height:100%}.packet textarea{position:relative}
+#picks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:4px 0 14px}#picks button{aspect-ratio:.69;border-radius:4px;background-size:100% 100%;opacity:.9}#picks [aria-checked=true]{opacity:1;outline:3px solid var(--ink);outline-offset:2px}
+.packet:focus-within{outline:3px solid #e0a945;outline-offset:4px}
+.packet textarea{display:block;width:78%;height:auto;padding:0;overflow:hidden;outline:0;border:0;background:none;resize:none;caret-color:#ffe3a6;text-align:center;font:500 22px/1.250 Alegreya,serif;color:#fff0cf;border-radius:12px}
+:is(#wish,#greet) label{display:block;text-align:left;font-weight:700}
+:is(#wname,#gto,#gfrom,#glink){width:100%;min-height:48px;font-size:18px;padding:0 12px;margin:4px 0 8px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.err{color:#a31b0c;font-weight:700}.err:empty{display:none}
+:is(#wish,#greet) .acts{justify-content:center;margin-top:14px}
+:is(#wish,#greet) .btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--ink)}
+#gto{margin-bottom:12px}#gsee{min-height:44px;margin-top:6px;padding:0 12px;text-decoration:underline;color:#33525d}#greet .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:28px;line-height:1;color:#33525d}#greet form{position:relative}#greet h2{padding:0 30px}#gnote{text-align:left}#greet form>p:first-of-type{margin-bottom:14px}#greet .acts .btn{flex:1}
+#hello{margin:auto;text-align:center;overflow:visible}#hello[open]{animation:drop .6s cubic-bezier(.2,1.200,.4,1)}@keyframes drop{from{transform:translateY(-46vh) rotate(-7deg);opacity:0}}
+#hcard{position:relative;width:min(330px,80vw,56dvh);aspect-ratio:.7;border-radius:10px;overflow:hidden;box-shadow:0 24px 70px #02101a;display:grid;place-items:center;padding:19% 11% 34%;color:#fff0cf}#hcard canvas{position:absolute;inset:0;width:100%;height:100%}#hcard>div{position:relative;width:100%}
+#hto{font:500 clamp(24px,7.600vw,34px)/1.120 Alegreya,var(--han),serif;overflow-wrap:anywhere;color:#ffd98a}#hmsg{font:500 clamp(19px,5.400vw,24px)/1.250 Alegreya,var(--han),serif;margin:12px 0;text-wrap:balance}#hfrom{font-size:18px;overflow-wrap:anywhere}#hform .btn{position:relative;margin-top:20px;min-width:160px}
+@media(max-width:700px){
+ .sheet{inset:auto 0 0 0;width:100vw;height:86dvh;border-radius:14px 14px 0 0;transform:translateY(102%)}
+ @starting-style{.sheet[open]{transform:translateY(102%)}}
+ .bar{padding:8px;grid-template-columns:repeat(12,minmax(0,1fr)) 38px;gap:0}.bar button{font-size:21px}
+ .big{font-size:92px}.lead h2{font-size:38px}
+}
+</style>
+<dialog id="panel" class="sheet" aria-label="2027 forecast" data-zha="2027 运程"><div class="bar" id="bar"></div>
+ <section id="pick"><h2 data-zh="你是哪年出生的？">Which year were you born?</h2><p data-zh="一月、二月出生的要留意日期：生肖以农历新年为界，不是 1 月 1 日。">January and February babies: the date matters. The sign changes on Chinese New Year, not on 1 January.</p>
+  <form id="bform"><label for="bday" data-zh="你的生日">Your birthday</label><div class="row"><input type="date" id="bday" min="1930-01-30" max="2027-12-31" required><button class="btn" data-zh="看我的 2027">Show my year</button></div><p class="small" id="berr" role="alert"></p></form>
+  <div class="twelve" id="twelve"></div></section>
+ <section id="read" hidden></section></dialog>
+<dialog id="wall" class="sheet" aria-labelledby="wth"><div class="wbar"><div><h2 id="wth" data-zh="树上的心愿">Wishes on the tree</h2><p id="wcount"></p></div><button class="x" id="wx" aria-label="Close" data-zha="关闭">×</button></div>
+ <div class="wbody"><form class="keeper" id="kform" hidden><label for="kkey" data-zh="删除心愿的密码">Password to remove wishes</label><div class="row"><input id="kkey" type="password" autocomplete="off"><button class="btn" data-zh="登入">Sign in</button></div></form>
+ <section id="queue" hidden><div class="qh"><h3 id="qh"></h3><button class="btn" id="qall" data-zh="全部通过">Show all</button></div><ul class="wishes" id="qlist"></ul><h3 data-zh="树上的心愿">On the tree</h3></section>
+ <input id="wfind" type="search" placeholder="Search a name or a wish" data-zhp="找名字或心愿" aria-label="Search the wishes" data-zha="搜索心愿" hidden><p id="wempty"></p><ul class="wishes" id="wlist"></ul><p class="small" id="wnote" style="margin-top:22px"></p>
+ </div></dialog>
+<dialog id="wish" aria-labelledby="wh"><form id="wform"><h2 id="wh" data-zh="写下心愿">Write your wish</h2><p data-zh="绑上年柑，抛上许愿树。挂得住，愿望就成真！">Tie it to a mandarin, throw it into the tree, and it comes true if it catches.</p>
+ <div class="packet"><canvas id="pcan" aria-hidden="true"></canvas><textarea id="wtext" rows="1" maxlength="80" aria-label="Your wish" data-zha="你的心愿"></textarea></div>
+ <div id="picks" role="radiogroup" aria-label="Packet design" data-zha="红包款式"></div>
+ <label for="wname" data-zh="你的名字">Your name</label><input id="wname" maxlength="24" autocomplete="off">
+ <p class="small" id="wwarn"></p><p class="small err" id="werr" role="alert"></p>
+ <div class="acts"><button class="btn line" type="button" id="wclose" data-zh="先不要">Not now</button><button class="btn" data-zh="拿起来">Pick it up</button></div></form></dialog>
+
+<dialog id="greet" aria-labelledby="gh"><form id="gform"><button type="button" class="x" id="gclose" aria-label="Close" data-zha="关闭">×</button><h2 id="gh" data-zh="送红包祝福">Send a greeting</h2><p data-zh="对方打开链接，会先看到写着自己名字的红包。">They open your link and see a red packet with their name on it.</p>
+ <label for="gto" data-zh="对方的名字">Their name</label><input id="gto" maxlength="24" autocomplete="off"><label for="gfrom" data-zh="你的名字">Your name</label><input id="gfrom" maxlength="24" autocomplete="off">
+ <input id="glink" readonly hidden aria-label="The link" data-zha="链接"><p class="small err" id="gerr" role="alert"></p><p class="small" id="gnote"></p>
+ <div class="acts"><button class="btn line" id="gcopy">Copy link</button><button class="btn" type="button" id="gshare" data-zh="发送">Send</button></div><button type="button" id="gsee" data-zh="先看看卡片">See the card first</button></form></dialog>
+<dialog id="hello" aria-labelledby="hto hmsg"><form id="hform"><div id="hcard"><canvas id="hcan" aria-hidden="true"></canvas><div><p id="hto"></p><p id="hmsg"></p><p id="hfrom"></p></div></div><button class="btn" data-zh="打开">Open it</button></form></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/objects/Reflector.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/OutputPass.js">
+
+<script type="module">
+/* @include main.js */
+</script>
+</body>
+</html>
