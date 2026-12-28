@@ -408,8 +408,8 @@ async function dance(end) {
   if (!document.body.classList.contains('epic')) return false
   s.wd.visible = false
   for (const R of RANGE) {
-    const f = tl ? 1.7 : 1.3,
-      m = tl ? -4.5 : -5.5
+    const f = tl ? 2.3 : 1.6,
+      m = tl ? -8 : -8
     R.m.scale.x *= f
     R.f.scale.x *= f
     R.m.position.x += m
