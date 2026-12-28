@@ -122,6 +122,7 @@ function flatWorld(why) {
     rnd = (a, b) => a + Math.random() * (b - a)
   let list = [],
     over = false,
+    zoomAt = 0,
     dots = [],
     soon = [],
     W,
@@ -241,13 +242,16 @@ function flatWorld(why) {
     c.globalAlpha = 1
   }
   const tap = (e) => {
+    const read = document.body.classList.contains('reading')
+    /* zoomed in: a tap anywhere goes back out */ if (read || document.body.classList.contains('finding')) {
+      if (performance.now() - zoomAt > 600) read ? me.blur() : me.leave()
+      return
+    }
     const b = e.target.closest('.hang')
     if (b) {
       const w = list.find((q) => String(q.id) === b.dataset.id)
       return w && openWish(w.id)
     }
-    if (document.body.classList.contains('reading')) return me.blur()
-    if (document.body.classList.contains('finding')) return me.leave()
     let best = -1,
       far = W < 700 ? 34 : 44
     shot.zoo.forEach(([x, y], i) => {
@@ -277,6 +281,7 @@ function flatWorld(why) {
     drop() {},
     look(id, w) {
       me.leave()
+      zoomAt = performance.now()
       openNote(w)
       document.body.classList.add('reading')
     },
@@ -286,6 +291,7 @@ function flatWorld(why) {
     },
     visit(i) {
       me.blur()
+      zoomAt = performance.now()
       const [x, y] = shot.zoo[i],
         p = at(x, y)
       pic.style.transformOrigin = `${x * 100}% ${y * 100}%`

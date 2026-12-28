@@ -2111,7 +2111,8 @@ async function build() {
   const hand = (o) => o.set(0, -0.37, -2.7).applyQuaternion(cam.quaternion).add(cam.position)
   /* a throw has three parts: hold (yours to drag and flick), fly, done */
   let focus = null,
-    visit = -1
+    visit = -1,
+    zoomAt = 0
   const goal = { p: V(0, 0, 0), l: V(0, 0, 0) },
     wideK = () => smooth(W / H, 0.6, 1.3)
   const jump = () => {
@@ -2211,6 +2212,7 @@ async function build() {
     nextFw = uT.value + 9
   }
   function look(id, w) {
+    zoomAt = performance.now()
     drop()
     leave()
     let f = hung.find((q) => q.w.id === id)
@@ -2230,6 +2232,7 @@ async function build() {
     document.body.classList.remove('reading')
   }
   function see(i) {
+    zoomAt = performance.now()
     drop()
     blur()
     visit = i
@@ -2435,14 +2438,13 @@ async function build() {
       if (seq.phase === 'done' && seq.t > 1) seq.t = 9
       return
     }
-    const h = near2(e.clientX, e.clientY)
-    if (visit >= 0) {
-      animals[visit].hop = 1
-      return sfx.squeak(visit)
+    /* zoomed in: a tap anywhere goes back out */ if (visit >= 0 || focus) {
+      if (performance.now() - zoomAt > 600) visit >= 0 ? leave() : blur()
+      return
     }
-    if (h?.[0] === 'a' && !focus) return findAnimal(h[1])
+    const h = near2(e.clientX, e.clientY)
+    if (h?.[0] === 'a') return findAnimal(h[1])
     if (h?.[0] === 'm') return openWish(hung[h[1]].w.id)
-    if (focus) return
     if (h?.[0] === 'g') {
       goats[h[1]].hop = 1
       sfx.goat()

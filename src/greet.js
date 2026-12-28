@@ -29,6 +29,7 @@ function openCard(to, from, msg, again) {
   cardFor = { to, from, msg }
   for (const d of document.querySelectorAll('dialog[open]')) d.close()
   opened = !!again
+  openAt = performance.now()
   $('hello').setAttribute('aria-label', L('A red packet for ' + to, '给' + to + '的红包'))
   $('hello').showModal()
   cardWord()
@@ -71,10 +72,17 @@ const celebrate = () => {
   cheer = false
   world.party(still ? 2 : 6)
 }
+let openAt = 0 /* a tap anywhere opens it, and the next one puts it away */
+$('hello').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return
+  if (!opened) $('hform').requestSubmit()
+  else if (performance.now() - openAt > 900) $('hello').close()
+})
 $('hform').onsubmit = (e) => {
   e.preventDefault()
   if (opened) return $('hello').close()
   opened = true
+  openAt = performance.now()
   cardBox.open()
   cardWord()
 }
@@ -168,6 +176,15 @@ $('greet').oninput = () => {
   $('gcopy').textContent = L('Copy link', '复制链接')
 }
 $('gclose').onclick = () => $('greet').close()
+{
+  let from = null
+  $('greet').addEventListener('pointerdown', (e) => {
+    from = e.target
+  })
+  $('greet').addEventListener('click', (e) => {
+    if (e.target === $('greet') && from === e.target) $('greet').close()
+  })
+}
 $('gsee').onclick = () => {
   if (cardOk()) trying = openCard($('gto').value, $('gfrom').value, $('gmsg').value)
 }

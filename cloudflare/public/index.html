@@ -69,7 +69,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 :is(#music,#sound) svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 :is(#music,#sound)[aria-pressed=true]{background:var(--gold)}:is(#music,#sound)[aria-pressed=true] svg{stroke:var(--ink)}[aria-pressed=true] .no,[aria-pressed=false] .wv{display:none}
 /* the lion dance and the hints */
-#lion{position:fixed;z-index:2;background-size:400% 200%;background-position:0 0;visibility:hidden;touch-action:none;filter:drop-shadow(0 6px 12px #02101a90)}#lion.on{visibility:visible}#lion::before{content:'';position:absolute;inset:-14px}
+#lion{position:fixed;z-index:2;background-size:400% 200%;background-position:0 0;visibility:hidden;touch-action:none;filter:drop-shadow(0 6px 12px #02101a90)}#lion.on{visibility:visible}:is(.reading,.finding,.throwing) #lion{visibility:hidden}#lion::before{content:'';position:absolute;inset:-14px}
 #show{position:fixed;inset:0;z-index:4;background:#04121cc4;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.dancing #show{opacity:1;visibility:visible}#show canvas{position:absolute;inset:0;width:100%;height:100%}#sskip{position:absolute;right:max(16px,env(safe-area-inset-right));top:12px;min-height:44px;padding:0 14px;font-size:16px;color:#e8efe9;text-shadow:0 1px 6px #000}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tips{margin:auto;width:min(460px,92vw);max-height:92dvh;overflow:auto;border-radius:10px;background:var(--celadon);padding:22px 22px 24px}#tips::backdrop{background:#04121cb0}#tips h2{font-size:30px;line-height:1.1;padding-right:44px}#tips .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:28px;line-height:1;color:#33525d}
 .tip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;margin-top:14px;align-items:start}.tip i{width:64px;height:64px;border-radius:8px;background:var(--red);color:#ffd98a;font:400 42px/64px var(--han);text-align:center}.tip .face{background:url(lion.webp?6) 0 0/400% 200%,#174f73}.tip .dark{background:#0d2a39;color:#ff8a5c}.tip svg{width:100%;height:100%;fill:none;stroke:#ffce58;stroke-width:3;stroke-linecap:round}.tip h3{font-size:22px;line-height:1.2}.tip p{line-height:1.38}.tip p+p{margin-top:3px;font-weight:700}.tip button{min-height:44px;font-weight:700;color:#8f1c10;text-decoration:underline;text-underline-offset:3px}
@@ -3371,7 +3371,15 @@ function packetBox(root) {
   return me
 }
 const note = packetBox($('bigw')),
-  openNote = (w, delay = 0) => note.show({ design: designOf(w), text: w.text, name: w.name, delay, open: true })
+  openNote = (w, delay = 0) => {
+    noteAt = performance.now() + delay
+    note.show({ design: designOf(w), text: w.text, name: w.name, delay, open: true })
+  }
+/* tapping the red packet or its note puts it back, once it has had a moment to open */
+let noteAt = 0
+$('bigw').addEventListener('click', () => {
+  if (performance.now() - noteAt > 900) world?.blur()
+})
 
 /* ---------- personal greetings: the names and the message travel after the # of the link, so they never reach the server. Once opened, the red packet stays on that person's own tree ---------- */
 const plain = (s, n = 24) =>
@@ -3404,6 +3412,7 @@ function openCard(to, from, msg, again) {
   cardFor = { to, from, msg }
   for (const d of document.querySelectorAll('dialog[open]')) d.close()
   opened = !!again
+  openAt = performance.now()
   $('hello').setAttribute('aria-label', L('A red packet for ' + to, '给' + to + '的红包'))
   $('hello').showModal()
   cardWord()
@@ -3446,10 +3455,17 @@ const celebrate = () => {
   cheer = false
   world.party(still ? 2 : 6)
 }
+let openAt = 0 /* a tap anywhere opens it, and the next one puts it away */
+$('hello').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return
+  if (!opened) $('hform').requestSubmit()
+  else if (performance.now() - openAt > 900) $('hello').close()
+})
 $('hform').onsubmit = (e) => {
   e.preventDefault()
   if (opened) return $('hello').close()
   opened = true
+  openAt = performance.now()
   cardBox.open()
   cardWord()
 }
@@ -3543,6 +3559,15 @@ $('greet').oninput = () => {
   $('gcopy').textContent = L('Copy link', '复制链接')
 }
 $('gclose').onclick = () => $('greet').close()
+{
+  let from = null
+  $('greet').addEventListener('pointerdown', (e) => {
+    from = e.target
+  })
+  $('greet').addEventListener('click', (e) => {
+    if (e.target === $('greet') && from === e.target) $('greet').close()
+  })
+}
 $('gsee').onclick = () => {
   if (cardOk()) trying = openCard($('gto').value, $('gfrom').value, $('gmsg').value)
 }
@@ -6799,6 +6824,7 @@ function flatWorld(why) {
     rnd = (a, b) => a + Math.random() * (b - a)
   let list = [],
     over = false,
+    zoomAt = 0,
     dots = [],
     soon = [],
     W,
@@ -6918,13 +6944,16 @@ function flatWorld(why) {
     c.globalAlpha = 1
   }
   const tap = (e) => {
+    const read = document.body.classList.contains('reading')
+    /* zoomed in: a tap anywhere goes back out */ if (read || document.body.classList.contains('finding')) {
+      if (performance.now() - zoomAt > 600) read ? me.blur() : me.leave()
+      return
+    }
     const b = e.target.closest('.hang')
     if (b) {
       const w = list.find((q) => String(q.id) === b.dataset.id)
       return w && openWish(w.id)
     }
-    if (document.body.classList.contains('reading')) return me.blur()
-    if (document.body.classList.contains('finding')) return me.leave()
     let best = -1,
       far = W < 700 ? 34 : 44
     shot.zoo.forEach(([x, y], i) => {
@@ -6954,6 +6983,7 @@ function flatWorld(why) {
     drop() {},
     look(id, w) {
       me.leave()
+      zoomAt = performance.now()
       openNote(w)
       document.body.classList.add('reading')
     },
@@ -6963,6 +6993,7 @@ function flatWorld(why) {
     },
     visit(i) {
       me.blur()
+      zoomAt = performance.now()
       const [x, y] = shot.zoo[i],
         p = at(x, y)
       pic.style.transformOrigin = `${x * 100}% ${y * 100}%`
@@ -9980,7 +10011,8 @@ async function build() {
   const hand = (o) => o.set(0, -0.37, -2.7).applyQuaternion(cam.quaternion).add(cam.position)
   /* a throw has three parts: hold (yours to drag and flick), fly, done */
   let focus = null,
-    visit = -1
+    visit = -1,
+    zoomAt = 0
   const goal = { p: V(0, 0, 0), l: V(0, 0, 0) },
     wideK = () => smooth(W / H, 0.6, 1.3)
   const jump = () => {
@@ -10080,6 +10112,7 @@ async function build() {
     nextFw = uT.value + 9
   }
   function look(id, w) {
+    zoomAt = performance.now()
     drop()
     leave()
     let f = hung.find((q) => q.w.id === id)
@@ -10099,6 +10132,7 @@ async function build() {
     document.body.classList.remove('reading')
   }
   function see(i) {
+    zoomAt = performance.now()
     drop()
     blur()
     visit = i
@@ -10304,14 +10338,13 @@ async function build() {
       if (seq.phase === 'done' && seq.t > 1) seq.t = 9
       return
     }
-    const h = near2(e.clientX, e.clientY)
-    if (visit >= 0) {
-      animals[visit].hop = 1
-      return sfx.squeak(visit)
+    /* zoomed in: a tap anywhere goes back out */ if (visit >= 0 || focus) {
+      if (performance.now() - zoomAt > 600) visit >= 0 ? leave() : blur()
+      return
     }
-    if (h?.[0] === 'a' && !focus) return findAnimal(h[1])
+    const h = near2(e.clientX, e.clientY)
+    if (h?.[0] === 'a') return findAnimal(h[1])
     if (h?.[0] === 'm') return openWish(hung[h[1]].w.id)
-    if (focus) return
     if (h?.[0] === 'g') {
       goats[h[1]].hop = 1
       sfx.goat()

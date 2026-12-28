@@ -203,4 +203,12 @@ function packetBox(root) {
   return me
 }
 const note = packetBox($('bigw')),
-  openNote = (w, delay = 0) => note.show({ design: designOf(w), text: w.text, name: w.name, delay, open: true })
+  openNote = (w, delay = 0) => {
+    noteAt = performance.now() + delay
+    note.show({ design: designOf(w), text: w.text, name: w.name, delay, open: true })
+  }
+/* tapping the red packet or its note puts it back, once it has had a moment to open */
+let noteAt = 0
+$('bigw').addEventListener('click', () => {
+  if (performance.now() - noteAt > 900) world?.blur()
+})
