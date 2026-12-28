@@ -44,7 +44,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 #note3d{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:182px;width:min(420px,calc(100vw - 36px));max-height:calc(100dvh - 210px);overflow:auto;background:var(--celadon);color:var(--ink);border-radius:12px;padding:16px 18px 18px;box-shadow:0 16px 50px #02101ab0;font-size:17px;line-height:1.38}#note3d b{display:block;font:500 23px/1.150 Alegreya,var(--han),serif;margin-bottom:5px}#note3d p+p,#note3d ol{margin:8px 0 0}#note3d ol{padding-left:22px;display:grid;gap:6px}#note3d .acts{margin-top:14px;gap:10px}#note3d .btn{flex:1;min-height:46px;padding:0 12px;font-size:17px}#note3d .btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--ink)}.reading #note3d,.finding #note3d{display:none}@media(min-width:701px){#note3d{left:auto;right:88px;transform:none;bottom:36px}}
 #bigw{position:fixed;left:50%;top:44%;width:min(290px,72vw,46vh);aspect-ratio:.7;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.300,.4,1),opacity .2s;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px #02101a;display:grid;align-content:center;padding:17% 12% 30%;text-align:center}#bigw.on{opacity:1;transform:translate(-50%,-50%)}#bigw canvas{position:absolute;inset:0;width:100%;height:100%}#bigw p{position:relative;font:500 clamp(20px,5.600vw,25px)/1.250 Alegreya,var(--han),serif;overflow-wrap:anywhere}#bigw b{position:relative;margin-top:12px;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 #stage canvas{display:block;width:100%;height:100%}
-#silk{position:fixed;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,#0000 1px 3px)}
+@media(pointer:coarse){#silk{display:none}}#silk{position:fixed;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,#0000 1px 3px)}
 #ui{position:fixed;inset:0;pointer-events:none;padding:clamp(18px,4vh,44px) clamp(18px,4vw,60px) clamp(20px,4.500vh,44px);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .4s;background:linear-gradient(90deg,#05162499,#05162400 46%)}
 #ui button{pointer-events:auto}
 .seal{pointer-events:auto}.head{display:flex;gap:18px;align-items:flex-start}
@@ -5176,11 +5176,11 @@ async function build() {
       .slice(0, 160)
     console.warn(badShaders)
   }
-  const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
+  const TOP = Math.min(devicePixelRatio || 1, small ? 2.6 : 1.6),
     lowest = 3
   let q = clamp(
       +mem.get(
-        'cny-quality2',
+        'cny-quality3',
         small ? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 2 : 1) : 0,
       ) || 0,
       0,
@@ -7142,10 +7142,12 @@ async function build() {
     near = { p: V(0, 0, 0), l: V(0, 0, 0) },
     ptr = { x: 0, y: 0, tx: 0, ty: 0 }
   let composer, bloom
+  /* edge smoothing. A phone that can't do it gets the same picture without */
+  let smooth4 = mem.get('cny-smooth', 1)
   function sizeUp() {
     gl.setPixelRatio(ratio)
     gl.setSize(W, H, false)
-    const smp = q > 1 || small ? 0 : devicePixelRatio > 1.4 ? 2 : 4
+    const smp = !smooth4 || q > (small ? 2 : 1) ? 0 : small ? 2 : devicePixelRatio > 1.4 ? 2 : 4
     if (!composer || composer.smp !== smp) {
       composer?.renderTarget1.dispose()
       composer?.renderTarget2.dispose()
@@ -7411,26 +7413,58 @@ async function build() {
   }
 
   /* pointer */
+  let busy = 0
   const down = new Map(),
     tilt = { x: 0, y: 0, tx: 0, ty: 0, b: null }
   let mv = 0,
     touchy = false
-  /* tilting the phone looks around, where the phone allows it without asking */
-  if (small && self.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
-    addEventListener(
-      'deviceorientation',
-      (e) => {
-        if (e.gamma == null) return
-        const g = e.gamma,
-          v = e.beta
-        tilt.b ??= [g, v]
-        tilt.b[0] += (g - tilt.b[0]) * 0.004
-        tilt.b[1] += (v - tilt.b[1]) * 0.004
-        tilt.tx = clamp((g - tilt.b[0]) / 22, -1, 1)
-        tilt.ty = clamp((v - tilt.b[1]) / 26, -1, 1)
-      },
-      { passive: true },
-    )
+  /* Tilting the phone looks around. It goes by which way is down on the screen, so it works upright and sideways, and slowly takes the way you're holding it as the middle */
+  const lean = (e) => {
+    if (e.gamma == null || e.beta == null) return
+    const k = Math.PI / 180,
+      b = e.beta * k,
+      g = e.gamma * k,
+      a = (screen.orientation?.angle ?? self.orientation ?? 0) * k,
+      gx = Math.cos(b) * Math.sin(g),
+      gy = -Math.sin(b),
+      gz = -Math.cos(b) * Math.cos(g),
+      sx = gx * Math.cos(a) - gy * Math.sin(a),
+      sy = gx * Math.sin(a) + gy * Math.cos(a)
+    const roll = Math.asin(clamp(sx, -1, 1)) / k,
+      pitch = -Math.atan2(-gz, -sy) / k
+    if (tilt.a !== a) {
+      tilt.a = a
+      tilt.b = null
+    }
+    tilt.b ??= [roll, pitch]
+    const turn = (v, w) => ((v - w + 540) % 360) - 180
+    tilt.b[0] += turn(roll, tilt.b[0]) * 0.0025
+    tilt.b[1] += turn(pitch, tilt.b[1]) * 0.0025
+    const x = clamp(turn(roll, tilt.b[0]) / 15, -1.25, 1.25),
+      y = clamp(turn(pitch, tilt.b[1]) / 17, -1.25, 1.25)
+    if (Math.abs(x - tilt.tx) + Math.abs(y - tilt.ty) > 0.015) busy = performance.now()
+    tilt.tx = x
+    tilt.ty = y
+    tilt.on = true
+  }
+  const listen = () => addEventListener('deviceorientation', lean, { passive: true })
+  if (matchMedia('(pointer:coarse)').matches && self.DeviceOrientationEvent) {
+    const ask = DeviceOrientationEvent.requestPermission
+    if (!ask) listen()
+    else if (mem.get('cny-lean', '') !== 'no') {
+      /* an iPhone asks once, on the first tap */ const go = () => {
+        stage.removeEventListener('click', go)
+        ask
+          .call(DeviceOrientationEvent)
+          .then((a) => {
+            mem.set('cny-lean', a === 'granted' ? 'yes' : 'no')
+            if (a === 'granted') listen()
+          })
+          .catch(() => {})
+      }
+      stage.addEventListener('click', go)
+    }
+  }
   let baa = 0,
     oxT = 1
   const near2 = (x, y) => {
@@ -8250,8 +8284,8 @@ function shoot(t) {
     }
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 3.2)
     ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 3.2)
-    tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 3)
-    tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 3)
+    tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 6)
+    tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 6)
     let want = 0
     if (!still && t > nextFw) {
       skyFire(0, 0.42)
@@ -8344,8 +8378,8 @@ function shoot(t) {
     cl.lerpVectors(home.l, near.l, k)
     if (!still) {
       const f = 1 - k * (seq ? 1 : 0.88),
-        lx = ptr.x + tilt.x,
-        ly = ptr.y + tilt.y
+        lx = ptr.x + tilt.x * 1.15,
+        ly = ptr.y + tilt.y * 1.15
       cp.x += lx * 1.55 * f + Math.sin(t * 0.13) * (small ? 0.22 : 0.08) * (1 - k)
       cp.y = Math.max(1.1, cp.y - ly * 0.62 * f)
       cl.x += lx * 0.34 * f
@@ -8569,10 +8603,18 @@ function shoot(t) {
   /* 60 frames a second at most, fewer behind an open panel. If a device can't keep up, quality drops one step and is remembered */
   let acc = 0,
     cnt = 0,
-    busy = 0,
     shownMs = 0,
     poor = 0,
-    dead = false
+    dead = false,
+    easy = 0
+  /* sharper again after a few smooth seconds, unless that step has already been too slow twice */ const fails = [],
+    settled = () => q === 0 || (fails[q - 1] || 0) >= 2,
+    redo = () => {
+      mem.set('cny-quality3', q)
+      setRatio()
+      sizeUp()
+      fr = Math.min(fr, 1)
+    }
   const wake = () => {
     busy = performance.now()
   }
@@ -8583,22 +8625,37 @@ function shoot(t) {
     const raw = now - last,
       cover = document.querySelector('dialog[open]')
     /* a phone left alone draws 30 frames a second: it looks the same and stays cooler */
-    const calm = small && !epic && !cover && !seq && !focus && visit < 0 && aim < 0.02 && fr > 200 && now - busy > 4000,
+    const calm =
+        small &&
+        settled() &&
+        !epic &&
+        !cover &&
+        !seq &&
+        !focus &&
+        visit < 0 &&
+        aim < 0.02 &&
+        fr > 200 &&
+        now - busy > 4000,
       gap = cover ? (W < 700 ? 90 : 32) : calm ? 31 : 14.5
     if (raw < gap) return
     last = now
     shownMs += (raw - shownMs) * 0.06
-    if (!cover && raw < 400 && fr++ > 30) {
+    if (!cover && raw < 400 && fr++ > (small ? 90 : 30)) {
       acc += raw
       if (++cnt >= 40) {
         const ms = acc / cnt
         acc = cnt = 0
         if (ms > (calm ? 42 : 21.5) && q < lowest) {
+          fails[q] = (fails[q] || 0) + 1
+          easy = 0
           q += ms > (calm ? 70 : 38) && q < lowest - 1 ? 2 : 1
-          mem.set('cny-quality2', q)
-          setRatio()
-          sizeUp()
-          fr = Math.min(fr, 1)
+          redo()
+        } else if (!calm && ms < 18.5 && !settled()) {
+          if (++easy >= 3) {
+            easy = 0
+            q--
+            redo()
+          }
         } else if (ms > 90 && q >= lowest && ++poor > 2) api.slow?.()
       }
     }
@@ -8650,6 +8707,12 @@ function shoot(t) {
       }
     }
     const spread = Math.max(...hi.map((x, c) => x - lo[c]))
+    if (spread < 40 && composer.smp) {
+      smooth4 = 0
+      mem.set('cny-smooth', 0)
+      sizeUp()
+      return check()
+    }
     return badShaders
       ? 'a shader failed: ' + badShaders
       : spread < 40
@@ -8661,6 +8724,12 @@ function shoot(t) {
   const api = {
     gl,
     check,
+    get tilts() {
+      return !!tilt.on
+    },
+    get smp() {
+      return composer.smp
+    },
     stop() {
       dead = true
       run = false
@@ -8683,7 +8752,7 @@ function shoot(t) {
     },
     speed: () =>
       word(
-        `${Math.round(1000 / Math.max(1, shownMs))} frames a second, quality ${4 - q} of 4`,
+        `${Math.round(1000 / Math.max(1, shownMs))} frames a second, quality ${4 - q} of 4, ${gl.domElement.width} x ${gl.domElement.height}${composer.smp ? ', smooth edges' : ''}${tilt.on ? ', tilt on' : ''}`,
         `每秒 ${Math.round(1000 / Math.max(1, shownMs))} 帧，画质 ${4 - q}/4`,
       ),
     hold,
@@ -8913,20 +8982,27 @@ function load3d() {
             world = self.river = w
             w.sync(wall.list)
             $('stage').classList.add('on')
-            if (isPhone && !mem.get('cny-tip2', 0)) {
-              mem.set('cny-tip2', 1)
-              setTimeout(() => {
-                if (!document.querySelector('dialog[open]'))
-                  say(
-                    innerHeight > innerWidth
+            if (isPhone && !mem.get('cny-tip3', 0)) {
+              mem.set('cny-tip3', 1)
+              const tip = (t) => {
+                if (!document.querySelector('dialog[open]') && !document.body.className && !world.flat) say(t, 4500)
+              }
+              setTimeout(
+                () =>
+                  tip(
+                    w.tilts
                       ? L(
-                          'Turn your phone sideways for the wide view. It\u2019s best on a computer.',
-                          '把手机横着看更宽。用电脑看最精彩。',
+                          'Tilt your phone to look around. Turn it sideways for the wide view.',
+                          '倾斜手机可以转动视角，横着看更宽。',
                         )
-                      : L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'),
-                    4500,
-                  )
-              }, 3500)
+                      : L(
+                          'Drag to look around. Turn your phone sideways for the wide view.',
+                          '拖动可以转动视角，横着看更宽。',
+                        ),
+                  ),
+                3000,
+              )
+              setTimeout(() => tip(L('It\u2019s even better on a computer.', '用电脑看更精彩。')), 14000)
             }
             setTimeout(() => {
               if (!world.flat) pic.classList.remove('on')

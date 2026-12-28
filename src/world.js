@@ -52,11 +52,11 @@ async function build() {
       .slice(0, 160)
     console.warn(badShaders)
   }
-  const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
+  const TOP = Math.min(devicePixelRatio || 1, small ? 2.6 : 1.6),
     lowest = 3
   let q = clamp(
       +mem.get(
-        'cny-quality2',
+        'cny-quality3',
         small ? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 2 : 1) : 0,
       ) || 0,
       0,
@@ -2018,10 +2018,12 @@ async function build() {
     near = { p: V(0, 0, 0), l: V(0, 0, 0) },
     ptr = { x: 0, y: 0, tx: 0, ty: 0 }
   let composer, bloom
+  /* edge smoothing. A phone that can't do it gets the same picture without */
+  let smooth4 = mem.get('cny-smooth', 1)
   function sizeUp() {
     gl.setPixelRatio(ratio)
     gl.setSize(W, H, false)
-    const smp = q > 1 || small ? 0 : devicePixelRatio > 1.4 ? 2 : 4
+    const smp = !smooth4 || q > (small ? 2 : 1) ? 0 : small ? 2 : devicePixelRatio > 1.4 ? 2 : 4
     if (!composer || composer.smp !== smp) {
       composer?.renderTarget1.dispose()
       composer?.renderTarget2.dispose()
@@ -2287,26 +2289,58 @@ async function build() {
   }
 
   /* pointer */
+  let busy = 0
   const down = new Map(),
     tilt = { x: 0, y: 0, tx: 0, ty: 0, b: null }
   let mv = 0,
     touchy = false
-  /* tilting the phone looks around, where the phone allows it without asking */
-  if (small && self.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission)
-    addEventListener(
-      'deviceorientation',
-      (e) => {
-        if (e.gamma == null) return
-        const g = e.gamma,
-          v = e.beta
-        tilt.b ??= [g, v]
-        tilt.b[0] += (g - tilt.b[0]) * 0.004
-        tilt.b[1] += (v - tilt.b[1]) * 0.004
-        tilt.tx = clamp((g - tilt.b[0]) / 22, -1, 1)
-        tilt.ty = clamp((v - tilt.b[1]) / 26, -1, 1)
-      },
-      { passive: true },
-    )
+  /* Tilting the phone looks around. It goes by which way is down on the screen, so it works upright and sideways, and slowly takes the way you're holding it as the middle */
+  const lean = (e) => {
+    if (e.gamma == null || e.beta == null) return
+    const k = Math.PI / 180,
+      b = e.beta * k,
+      g = e.gamma * k,
+      a = (screen.orientation?.angle ?? self.orientation ?? 0) * k,
+      gx = Math.cos(b) * Math.sin(g),
+      gy = -Math.sin(b),
+      gz = -Math.cos(b) * Math.cos(g),
+      sx = gx * Math.cos(a) - gy * Math.sin(a),
+      sy = gx * Math.sin(a) + gy * Math.cos(a)
+    const roll = Math.asin(clamp(sx, -1, 1)) / k,
+      pitch = -Math.atan2(-gz, -sy) / k
+    if (tilt.a !== a) {
+      tilt.a = a
+      tilt.b = null
+    }
+    tilt.b ??= [roll, pitch]
+    const turn = (v, w) => ((v - w + 540) % 360) - 180
+    tilt.b[0] += turn(roll, tilt.b[0]) * 0.0025
+    tilt.b[1] += turn(pitch, tilt.b[1]) * 0.0025
+    const x = clamp(turn(roll, tilt.b[0]) / 15, -1.25, 1.25),
+      y = clamp(turn(pitch, tilt.b[1]) / 17, -1.25, 1.25)
+    if (Math.abs(x - tilt.tx) + Math.abs(y - tilt.ty) > 0.015) busy = performance.now()
+    tilt.tx = x
+    tilt.ty = y
+    tilt.on = true
+  }
+  const listen = () => addEventListener('deviceorientation', lean, { passive: true })
+  if (matchMedia('(pointer:coarse)').matches && self.DeviceOrientationEvent) {
+    const ask = DeviceOrientationEvent.requestPermission
+    if (!ask) listen()
+    else if (mem.get('cny-lean', '') !== 'no') {
+      /* an iPhone asks once, on the first tap */ const go = () => {
+        stage.removeEventListener('click', go)
+        ask
+          .call(DeviceOrientationEvent)
+          .then((a) => {
+            mem.set('cny-lean', a === 'granted' ? 'yes' : 'no')
+            if (a === 'granted') listen()
+          })
+          .catch(() => {})
+      }
+      stage.addEventListener('click', go)
+    }
+  }
   let baa = 0,
     oxT = 1
   const near2 = (x, y) => {
@@ -2488,8 +2522,8 @@ async function build() {
     }
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 3.2)
     ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 3.2)
-    tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 3)
-    tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 3)
+    tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 6)
+    tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 6)
     let want = 0
     if (!still && t > nextFw) {
       skyFire(0, 0.42)
@@ -2582,8 +2616,8 @@ async function build() {
     cl.lerpVectors(home.l, near.l, k)
     if (!still) {
       const f = 1 - k * (seq ? 1 : 0.88),
-        lx = ptr.x + tilt.x,
-        ly = ptr.y + tilt.y
+        lx = ptr.x + tilt.x * 1.15,
+        ly = ptr.y + tilt.y * 1.15
       cp.x += lx * 1.55 * f + Math.sin(t * 0.13) * (small ? 0.22 : 0.08) * (1 - k)
       cp.y = Math.max(1.1, cp.y - ly * 0.62 * f)
       cl.x += lx * 0.34 * f
@@ -2807,10 +2841,18 @@ async function build() {
   /* 60 frames a second at most, fewer behind an open panel. If a device can't keep up, quality drops one step and is remembered */
   let acc = 0,
     cnt = 0,
-    busy = 0,
     shownMs = 0,
     poor = 0,
-    dead = false
+    dead = false,
+    easy = 0
+  /* sharper again after a few smooth seconds, unless that step has already been too slow twice */ const fails = [],
+    settled = () => q === 0 || (fails[q - 1] || 0) >= 2,
+    redo = () => {
+      mem.set('cny-quality3', q)
+      setRatio()
+      sizeUp()
+      fr = Math.min(fr, 1)
+    }
   const wake = () => {
     busy = performance.now()
   }
@@ -2821,22 +2863,37 @@ async function build() {
     const raw = now - last,
       cover = document.querySelector('dialog[open]')
     /* a phone left alone draws 30 frames a second: it looks the same and stays cooler */
-    const calm = small && !epic && !cover && !seq && !focus && visit < 0 && aim < 0.02 && fr > 200 && now - busy > 4000,
+    const calm =
+        small &&
+        settled() &&
+        !epic &&
+        !cover &&
+        !seq &&
+        !focus &&
+        visit < 0 &&
+        aim < 0.02 &&
+        fr > 200 &&
+        now - busy > 4000,
       gap = cover ? (W < 700 ? 90 : 32) : calm ? 31 : 14.5
     if (raw < gap) return
     last = now
     shownMs += (raw - shownMs) * 0.06
-    if (!cover && raw < 400 && fr++ > 30) {
+    if (!cover && raw < 400 && fr++ > (small ? 90 : 30)) {
       acc += raw
       if (++cnt >= 40) {
         const ms = acc / cnt
         acc = cnt = 0
         if (ms > (calm ? 42 : 21.5) && q < lowest) {
+          fails[q] = (fails[q] || 0) + 1
+          easy = 0
           q += ms > (calm ? 70 : 38) && q < lowest - 1 ? 2 : 1
-          mem.set('cny-quality2', q)
-          setRatio()
-          sizeUp()
-          fr = Math.min(fr, 1)
+          redo()
+        } else if (!calm && ms < 18.5 && !settled()) {
+          if (++easy >= 3) {
+            easy = 0
+            q--
+            redo()
+          }
         } else if (ms > 90 && q >= lowest && ++poor > 2) api.slow?.()
       }
     }
@@ -2888,6 +2945,12 @@ async function build() {
       }
     }
     const spread = Math.max(...hi.map((x, c) => x - lo[c]))
+    if (spread < 40 && composer.smp) {
+      smooth4 = 0
+      mem.set('cny-smooth', 0)
+      sizeUp()
+      return check()
+    }
     return badShaders
       ? 'a shader failed: ' + badShaders
       : spread < 40
@@ -2899,6 +2962,12 @@ async function build() {
   const api = {
     gl,
     check,
+    get tilts() {
+      return !!tilt.on
+    },
+    get smp() {
+      return composer.smp
+    },
     stop() {
       dead = true
       run = false
@@ -2921,7 +2990,7 @@ async function build() {
     },
     speed: () =>
       word(
-        `${Math.round(1000 / Math.max(1, shownMs))} frames a second, quality ${4 - q} of 4`,
+        `${Math.round(1000 / Math.max(1, shownMs))} frames a second, quality ${4 - q} of 4, ${gl.domElement.width} x ${gl.domElement.height}${composer.smp ? ', smooth edges' : ''}${tilt.on ? ', tilt on' : ''}`,
         `每秒 ${Math.round(1000 / Math.max(1, shownMs))} 帧，画质 ${4 - q}/4`,
       ),
     hold,

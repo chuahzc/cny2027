@@ -382,20 +382,27 @@ function load3d() {
             world = self.river = w
             w.sync(wall.list)
             $('stage').classList.add('on')
-            if (isPhone && !mem.get('cny-tip2', 0)) {
-              mem.set('cny-tip2', 1)
-              setTimeout(() => {
-                if (!document.querySelector('dialog[open]'))
-                  say(
-                    innerHeight > innerWidth
+            if (isPhone && !mem.get('cny-tip3', 0)) {
+              mem.set('cny-tip3', 1)
+              const tip = (t) => {
+                if (!document.querySelector('dialog[open]') && !document.body.className && !world.flat) say(t, 4500)
+              }
+              setTimeout(
+                () =>
+                  tip(
+                    w.tilts
                       ? L(
-                          'Turn your phone sideways for the wide view. It\u2019s best on a computer.',
-                          '把手机横着看更宽。用电脑看最精彩。',
+                          'Tilt your phone to look around. Turn it sideways for the wide view.',
+                          '倾斜手机可以转动视角，横着看更宽。',
                         )
-                      : L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'),
-                    4500,
-                  )
-              }, 3500)
+                      : L(
+                          'Drag to look around. Turn your phone sideways for the wide view.',
+                          '拖动可以转动视角，横着看更宽。',
+                        ),
+                  ),
+                3000,
+              )
+              setTimeout(() => tip(L('It\u2019s even better on a computer.', '用电脑看更精彩。')), 14000)
             }
             setTimeout(() => {
               if (!world.flat) pic.classList.remove('on')
