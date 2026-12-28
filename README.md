@@ -21,7 +21,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 - A 2027 forecast for each sign, with good months, careful months and notes by birth year (for fun only)
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水
 - Greeting links: type a friend's name, and they open a red packet with their name on it
-- A lion dance 舞狮: catch the lion when it peeps out, and it dances, lights the firecrackers and shouts Huat ah!
+- A lion dance 舞狮: catch the lion when it peeps out, and it dances on high poles 高桩 the Malaysian way, lights the firecrackers and shouts Huat ah!
 - One hidden scene. The light bulb button says how to reach it
 - A picture version for phones that can't run 3D, so everyone can still hang a wish
 
