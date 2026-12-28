@@ -1,6 +1,6 @@
 {
-  // The first part of your address: wishing-tree.YOUR-NAME.workers.dev
-  "name": "wishing-tree",
+  // The first part of your address: cny2027.YOUR-NAME.workers.dev
+  "name": "cny2027",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,

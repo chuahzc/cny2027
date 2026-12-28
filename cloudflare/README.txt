@@ -8,12 +8,12 @@ THE EASY WAY, IN YOUR BROWSER
    Change if you don't want that name in your address.
 3. Press Create application, choose GitHub, sign in, and pick your copy.
 4. Fill in the settings. The name must be exactly this, or the build fails:
-      Project name:     wishing-tree
+      Project name:     cny2027
       Build command:    (leave empty)
       Deploy command:   npx wrangler deploy
       Root directory:   cloudflare
    Press Save and Deploy.
-5. Open the new wishing-tree app, then Settings, then Variables and Secrets, then Add.
+5. Open the new cny2027 app, then Settings, then Variables and Secrets, then Add.
    Type: Secret. Name: KEEPER_PASSWORD. Value: your own password, 12 characters or more.
    Press Deploy.
 6. Open the address it shows, and hang a wish.
@@ -28,7 +28,7 @@ These steps are for a Mac. On Windows, use PowerShell instead of Terminal.
 2. CHOOSE YOUR PUBLIC NAME FIRST
    In the Cloudflare dashboard, open Workers & Pages. Find "Your subdomain" and press
    Change. Pick something neutral, such as mytree2027. Everyone sees it in your address:
-   wishing-tree.mytree2027.workers.dev
+   cny2027.mytree2027.workers.dev
    Check it even if one is already filled in, because it may contain your own name.
 
 3. INSTALL NODE.JS
