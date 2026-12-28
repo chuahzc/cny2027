@@ -216,7 +216,7 @@ function flatWorld(why) {
       c.fill()
     }
     if (!still && (next -= dt) < 0 && !document.querySelector('dialog[open]')) {
-      next = rnd(3, 6)
+      next = rnd(7, 12)
       burst(rnd(0.08, 0.6) * W, rnd(0.1, 0.34) * H, 0.3)
     }
     soon = soon.filter((s) => (s.t -= dt) > 0 || (burst(s.x, s.y, 0.5), false))

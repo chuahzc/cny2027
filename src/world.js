@@ -2528,7 +2528,7 @@ async function build() {
     if (!still && t > nextFw) {
       skyFire(0, 0.42)
       if (Math.random() < 0.35) skyFire(0.45, 0.34)
-      nextFw = t + 2.4 + Math.random() * 3
+      nextFw = t + 7 + Math.random() * 5
     }
     for (let i = shots.length - 1; i >= 0; i--)
       if (t >= shots[i][0]) {

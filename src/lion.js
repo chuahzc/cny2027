@@ -189,7 +189,7 @@ const lion = (() => {
     yR = yL - U * 0.26
     B = Math.min(W * 0.26, H * 0.22, 170)
     sx = Bx = cx + gap
-    By = Math.max(14, H * 0.055)
+    By = W < H ? Math.max(58, H * 0.075) : Math.max(14, H * 0.055)
     len = yR + U * 0.45 - (By + B)
     if (show) show.art = null
   }
@@ -788,10 +788,11 @@ function tipWords() {
     flat = !!world?.flat
   $('tcount').textContent = L(`You have found ${found.size} of 12.`, `已找到 ${found.size}/12。`)
   $('thint').hidden = all
+  $('tnianb').hidden = !all || flat || !world
   $('tnian').textContent = flat
     ? L('You need the 3D tree for this one.', '这个要在 3D 版才看得到。')
     : all
-      ? L('All 12 found. Close this and tap the three goats.', '十二生肖到齐了！关掉这里，去点三只羊。')
+      ? L('All 12 found, so you can play it any time.', '十二生肖到齐了，随时都可以看！')
       : L(`${12 - found.size} more animals to go.`, `还差 ${12 - found.size} 只生肖。`)
 }
 $('hintb').onclick = () => {
@@ -802,6 +803,14 @@ $('tclose').onclick = () => $('tips').close()
 $('tlion').onclick = () => {
   $('tips').close()
   lion.play()
+}
+$('tnianb').onclick = () => {
+  $('tips').close()
+  world?.secret?.()
+}
+$('tfire').onclick = () => {
+  $('tips').close()
+  world?.party(5)
 }
 $('thint').onclick = () => {
   $('tips').close()

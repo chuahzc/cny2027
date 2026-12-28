@@ -55,16 +55,16 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 #epic{position:fixed;inset:0;pointer-events:none;visibility:hidden}.epic #epic{visibility:visible}#epic::before,#epic::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#02070c;transition:transform .5s}#epic::before{top:0;transform:translateY(-100%)}#epic::after{bottom:0;transform:translateY(100%)}.epic #epic::before,.epic #epic::after{transform:none}
 #ebig{position:absolute;left:0;right:0;top:12vh;text-align:center;font:400 clamp(54px,13vmin,128px)/1.05 var(--han);color:#ffe08a;text-shadow:0 0 28px #ff5a18,0 3px 0 #8c1a0a,0 0 6px #5a0f05;animation:ebig .32s cubic-bezier(.2,1.6,.4,1)}@keyframes ebig{from{transform:scale(2.2);opacity:0}}
 #esub{position:absolute;left:16px;right:16px;bottom:11.500vh;z-index:1;text-align:center;font:500 clamp(21px,3.400vmin,32px)/1.250 Alegreya,var(--han),serif;text-shadow:0 1px 10px #000,0 0 4px #000}
-#eskip{position:absolute;right:16px;bottom:calc(4.500vh - 22px);z-index:1;min-height:44px;padding:0 14px;font-size:16px;color:#d9e4e0;pointer-events:auto}#flash{position:fixed;inset:0;background:radial-gradient(circle at 46% 42%,#fffdf0,#ffd98a 60%,#ff9a3c);opacity:0;pointer-events:none}
+#eskip{position:absolute;right:max(16px,env(safe-area-inset-right));top:12px;text-shadow:0 1px 6px #000;z-index:1;min-height:44px;padding:0 14px;font-size:16px;color:#d9e4e0;pointer-events:auto}#flash{position:fixed;inset:0;background:radial-gradient(circle at 46% 42%,#fffdf0,#ffd98a 60%,#ff9a3c);opacity:0;pointer-events:none}
 :is(.throwing,.reading,.finding) :is(#greetb,#hintb),.throwing #lang,.reading #lang,.finding #lang{opacity:0;pointer-events:none}
 :is(#music,#sound) svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
 :is(#music,#sound)[aria-pressed=true]{background:var(--gold)}:is(#music,#sound)[aria-pressed=true] svg{stroke:var(--ink)}[aria-pressed=true] .no,[aria-pressed=false] .wv{display:none}
 /* the lion dance and the hints */
 #lion{position:fixed;z-index:2;background-size:400% 200%;background-position:0 0;visibility:hidden;touch-action:none;filter:drop-shadow(0 6px 12px #02101a90)}#lion.on{visibility:visible}#lion::before{content:'';position:absolute;inset:-14px}
-#show{position:fixed;inset:0;z-index:4;background:#04121cc4;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.dancing #show{opacity:1;visibility:visible}#show canvas{position:absolute;inset:0;width:100%;height:100%}#sskip{position:absolute;left:max(10px,env(safe-area-inset-left));top:12px;min-height:44px;padding:0 14px;font-size:16px;color:#e8efe9;text-shadow:0 1px 6px #000}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#show{position:fixed;inset:0;z-index:4;background:#04121cc4;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.dancing #show{opacity:1;visibility:visible}#show canvas{position:absolute;inset:0;width:100%;height:100%}#sskip{position:absolute;right:max(16px,env(safe-area-inset-right));top:12px;min-height:44px;padding:0 14px;font-size:16px;color:#e8efe9;text-shadow:0 1px 6px #000}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tips{margin:auto;width:min(460px,92vw);max-height:92dvh;overflow:auto;border-radius:10px;background:var(--celadon);padding:22px 22px 24px}#tips::backdrop{background:#04121cb0}#tips h2{font-size:30px;line-height:1.1;padding-right:44px}#tips .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:28px;line-height:1;color:#33525d}
-.tip{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 14px;margin-top:20px;align-items:start}.tip i{width:72px;height:72px;border-radius:8px;background:var(--red);color:#ffd98a;font:400 48px/72px var(--han);text-align:center}.tip .face{background:url(lion.webp?2) 0 0/400% 200%,#174f73}.tip .dark{background:#0d2a39;color:#ff8a5c}.tip h3{font-size:22px;line-height:1.2}.tip p{line-height:1.38}.tip p+p{margin-top:3px;font-weight:700}.tip button{min-height:44px;font-weight:700;color:#8f1c10;text-decoration:underline;text-underline-offset:3px}
-@media(max-height:520px){#tips{width:min(760px,96vw);padding:12px 18px}#tips h2{font-size:24px}.tips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tip{grid-template-columns:1fr;margin-top:8px;align-content:start}.tip i{width:44px;height:44px;font:400 30px/44px var(--han)}.tip h3{font-size:19px;margin-top:4px}.tip p{font-size:16px;line-height:1.3}}
+.tip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;margin-top:14px;align-items:start}.tip i{width:64px;height:64px;border-radius:8px;background:var(--red);color:#ffd98a;font:400 42px/64px var(--han);text-align:center}.tip .face{background:url(lion.webp?2) 0 0/400% 200%,#174f73}.tip .dark{background:#0d2a39;color:#ff8a5c}.tip svg{width:100%;height:100%;fill:none;stroke:#ffce58;stroke-width:3;stroke-linecap:round}.tip h3{font-size:22px;line-height:1.2}.tip p{line-height:1.38}.tip p+p{margin-top:3px;font-weight:700}.tip button{min-height:44px;font-weight:700;color:#8f1c10;text-decoration:underline;text-underline-offset:3px}
+@media(max-height:520px){#tips{width:min(880px,97vw);padding:12px 18px}#tips h2{font-size:24px}.tips3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tip{grid-template-columns:1fr;margin-top:8px;align-content:start}.tip i{width:44px;height:44px;font:400 30px/44px var(--han)}.tip h3{font-size:18px;margin-top:4px}.tip p{font-size:15px;line-height:1.28}}
 /* until someone has used it, the music button blinks for the first half minute */
 #music.ask{box-shadow:0 0 0 2px var(--gold);animation:ask 1.6s ease-in-out 18}@keyframes ask{50%{background:var(--gold);box-shadow:0 0 0 9px #e0b56238}}#music.ask svg{animation:askicon 1.6s ease-in-out 18}@keyframes askicon{50%{stroke:var(--ink)}}
 .throwing #ui,.throwing #music,.throwing #sound{opacity:0;pointer-events:none}.throwing #ui button{pointer-events:none}
@@ -234,9 +234,10 @@ dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-he
  <input id="glink" readonly hidden aria-label="The link" data-zha="链接"><p class="small err" id="gerr" role="alert"></p><p class="small" id="gnote"></p>
  <div class="acts"><button class="btn line" id="gcopy">Copy link</button><button class="btn" type="button" id="gshare" data-zh="发送">Send</button></div><button type="button" id="gsee" data-zh="先看看卡片">See the card first</button></form></dialog>
 <dialog id="tips" aria-labelledby="th"><button type="button" class="x" id="tclose" aria-label="Close" data-zha="关闭">×</button><h2 id="th" tabindex="-1" autofocus data-zh="隐藏惊喜">Hidden surprises</h2><div class="tips3">
- <div class="tip"><i class="face" aria-hidden="true"></i><div><h3 data-zh="舞狮">Lion dance</h3><p data-zh="狮子每隔几秒探头出来，一下子又躲起来。快手点它，看大马高桩舞狮！">A lion peeps out every few seconds, then hides. Tap it before it goes, and it dances on high poles, Malaysian style.</p><button type="button" id="tlion" data-zh="现在就看">Show me now</button></div></div>
- <div class="tip"><i lang="zh" aria-hidden="true">肖</i><div><h3 data-zh="十二生肖">12 zodiac animals</h3><p data-zh="它们躲在河边和树上，看到就点一点。">They are hiding around the river and in the tree. Tap each one you see.</p><p id="tcount"></p><button type="button" id="thint" data-zh="给我提示">Give me a hint</button></div></div>
- <div class="tip"><i class="dark" lang="zh" aria-hidden="true">年</i><div><h3 data-zh="打年兽">The Nian monster</h3><p data-zh="找齐十二生肖，再点一点三只羊，让它们着火。年兽就会出现，三羊合力打年兽！">Find all 12 animals, then tap the three goats to set them on fire. The Nian comes, and they fight it.</p><p id="tnian"></p></div></div></div></dialog>
+ <div class="tip"><i class="face" aria-hidden="true"></i><div><h3 data-zh="舞狮">Lion dance</h3><p data-zh="狮子每隔几秒探头出来，一下子又躲起来。快手点它，看大马高桩舞狮！">A lion peeps out, then hides. Tap it fast and it dances on high poles.</p><button type="button" id="tlion" data-zh="现在就看">Show me now</button></div></div>
+ <div class="tip"><i lang="zh" aria-hidden="true">肖</i><div><h3 data-zh="十二生肖">12 zodiac animals</h3><p data-zh="它们躲在河边和树上，看到就点一点。">They hide by the river and in the tree. Tap each one you see.</p><p id="tcount"></p><button type="button" id="thint" data-zh="给我提示">Give me a hint</button></div></div>
+ <div class="tip"><i class="dark" lang="zh" aria-hidden="true">年</i><div><h3 data-zh="打年兽">The Nian monster</h3><p data-zh="找齐十二生肖，再点一点三只羊，让它们着火。年兽就会出现，三羊合力打年兽！">Find all 12 animals, then tap the three goats to set them on fire. The Nian comes, and they fight it.</p><p id="tnian"></p><button type="button" id="tnianb" data-zh="现在就看">Show me now</button></div></div>
+ <div class="tip"><i class="dark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 19V8M24 29v11M19 24H8M29 24h11M20.500 20.500l-8-8M27.500 27.500l8 8M27.500 20.500l8-8M20.500 27.500l-8 8"/></svg></i><div><h3 data-zh="烟花">Fireworks</h3><p data-zh="点一下天空，就会放烟花。">Tap anywhere in the sky to set one off.</p><button type="button" id="tfire" data-zh="现在就放">Light some now</button></div></div></div></dialog>
 <dialog id="hello" aria-labelledby="hto hmsg"><form id="hform"><div id="hcard"><canvas id="hcan" aria-hidden="true"></canvas><div><p id="hto"></p><p id="hmsg"></p><p id="hfrom"></p></div></div><button class="btn" data-zh="打开">Open it</button></form></dialog>
 
 <style>
@@ -5380,7 +5381,7 @@ function flatWorld(why) {
       c.fill()
     }
     if (!still && (next -= dt) < 0 && !document.querySelector('dialog[open]')) {
-      next = rnd(3, 6)
+      next = rnd(7, 12)
       burst(rnd(0.08, 0.6) * W, rnd(0.1, 0.34) * H, 0.3)
     }
     soon = soon.filter((s) => (s.t -= dt) > 0 || (burst(s.x, s.y, 0.5), false))
@@ -5716,7 +5717,7 @@ const lion = (() => {
     yR = yL - U * 0.26
     B = Math.min(W * 0.26, H * 0.22, 170)
     sx = Bx = cx + gap
-    By = Math.max(14, H * 0.055)
+    By = W < H ? Math.max(58, H * 0.075) : Math.max(14, H * 0.055)
     len = yR + U * 0.45 - (By + B)
     if (show) show.art = null
   }
@@ -6315,10 +6316,11 @@ function tipWords() {
     flat = !!world?.flat
   $('tcount').textContent = L(`You have found ${found.size} of 12.`, `已找到 ${found.size}/12。`)
   $('thint').hidden = all
+  $('tnianb').hidden = !all || flat || !world
   $('tnian').textContent = flat
     ? L('You need the 3D tree for this one.', '这个要在 3D 版才看得到。')
     : all
-      ? L('All 12 found. Close this and tap the three goats.', '十二生肖到齐了！关掉这里，去点三只羊。')
+      ? L('All 12 found, so you can play it any time.', '十二生肖到齐了，随时都可以看！')
       : L(`${12 - found.size} more animals to go.`, `还差 ${12 - found.size} 只生肖。`)
 }
 $('hintb').onclick = () => {
@@ -6329,6 +6331,14 @@ $('tclose').onclick = () => $('tips').close()
 $('tlion').onclick = () => {
   $('tips').close()
   lion.play()
+}
+$('tnianb').onclick = () => {
+  $('tips').close()
+  world?.secret?.()
+}
+$('tfire').onclick = () => {
+  $('tips').close()
+  world?.party(5)
 }
 $('thint').onclick = () => {
   $('tips').close()
@@ -9506,7 +9516,7 @@ function shoot(t) {
     if (!still && t > nextFw) {
       skyFire(0, 0.42)
       if (Math.random() < 0.35) skyFire(0.45, 0.34)
-      nextFw = t + 2.4 + Math.random() * 3
+      nextFw = t + 7 + Math.random() * 5
     }
     for (let i = shots.length - 1; i >= 0; i--)
       if (t >= shots[i][0]) {
