@@ -30,7 +30,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 
 <p>
   <img src="docs/images/lion-leap.jpg" width="49%" alt="The lion leaping between high poles over the river">
-  <img src="docs/images/lion-bow.jpg" width="49%" alt="The lion in a playful bow, chest down and tail up">
+  <img src="docs/images/lion-bow.jpg" width="49%" alt="The lion in a playful bow">
   <img src="docs/images/lion-crackers.jpg" width="49%" alt="The lion standing tall beside a burning string of firecrackers">
   <img src="docs/images/lion-huat.jpg" width="49%" alt="The lion on its poles under big gold letters saying Huat ah">
 </p>
@@ -96,6 +96,10 @@ Press the small red packet button at the top right, type their name and yours, a
 ### Change the picture people see on WhatsApp
 
 Replace `cloudflare/public/share.jpg` with your own picture, 1200 x 630.
+
+### Show it at an event
+
+Progress is kept in each visitor's own browser, so everyone starts at 0 of 12. If people share one screen, press the light bulb, then **Start again** before the next person plays. Or open it in a private window, and close that window after each round. Wishes are shared by everyone and stay on the tree until you remove them.
 
 ### If something goes wrong
 

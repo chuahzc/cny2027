@@ -47,17 +47,15 @@ const lion = (() => {
     [2.9, [0.341, 0.821], [0.621, 0.855]],
     [3.3, [0.36, 0.812], [0.606, 0.842]],
   ]
-  /* when each part starts, in seconds. The lion lands on the right poles, leaps to the left ones, then to the middle for the big finish */
-  const DANCE = 0.75,
-    HOP = 1.85,
-    LEFT = 2.55,
-    DROP = 2.7,
-    LIT = 4.1,
-    TALL = 5.2,
-    TOP = 6.9,
-    BANG = 7.5,
-    MID = 8.4,
-    END = still ? 6 : 13.4
+  /* when each part starts, in seconds. The lion lands on the left poles, and hops to the middle for the big finish */
+  const DANCE = 0.8,
+    DROP = 2.6,
+    LIT = 4,
+    TALL = 5.1,
+    TOP = 6.8,
+    BANG = 7.4,
+    MID = 8.1,
+    END = still ? 6 : 13.2
   let ready = false,
     timer = 0,
     seen = 0,
@@ -81,7 +79,7 @@ const lion = (() => {
     ready = true
   }
   setTimeout(() => {
-    pic.src = 'lion.webp?5'
+    pic.src = 'lion.webp?6'
   }, 2500)
 
   /* ---- peeping out ---- */
@@ -597,8 +595,6 @@ const lion = (() => {
     for (const n of [0, 2]) brace(px[n], px[n + 1], py[n] + U * 0.42 + Math.min(sink, H))
     px.forEach((x, n) => post(x, py[n] + Math.min(sink, H)))
     const on = (n) => [px[n], py[n]],
-      R = [on(3), on(2)],
-      Lf = [on(1), on(0)],
       Lr = [on(0), on(1)],
       C = [on(1), on(2)],
       lerp = (a, b, e) => a.map((p, n) => [p[0] + (b[n][0] - p[0]) * e, p[1] + (b[n][1] - p[1]) * e]),
@@ -620,27 +616,19 @@ const lion = (() => {
       const q = lim(t / DANCE),
         z0 = (o.s * 1.1) / 3,
         st = [
-          [o.x + z0 * 0.55, o.y + o.s * 0.5],
           [o.x - z0 * 0.55, o.y + o.s * 0.5],
+          [o.x + z0 * 0.55, o.y + o.s * 0.5],
         ]
       z = z0 + (U - z0) * soft(q)
-      at = fly(st, R, q, H * 0.16)
-      i = 5
-    } else if (t >= HOP && t < LEFT) {
-      at = fly(R, Lf, (t - HOP) / (LEFT - HOP), U * 0.95)
+      at = fly(st, Lr, q, H * 0.1)
       i = 5
     } else if (t >= BANG && t < MID) {
-      at = fly(Lr, C, (t - BANG) / (MID - BANG), U * 1.25)
+      at = fly(Lr, C, (t - BANG) / (MID - BANG), U * 0.5)
       i = 5
     } else {
       const b = ((beat % 16) + 16) % 16
       sq = 1 - 0.05 * Math.exp(-(((t - DANCE) / bt) % 3) * 3)
-      at = t < HOP ? R : t < BANG ? Lr : C
-      if (t >= LEFT && t < LEFT + 0.24) {
-        const q = (t - LEFT) / 0.24
-        turn = Math.max(0.06, Math.abs(1 - 2 * q))
-        if (q < 0.5) at = Lf
-      }
+      at = t < BANG ? Lr : C
       i = [2, 6, 2, 3, 3, 7, 2, 6][Math.floor(Math.max(0, beat) / 3) % 8]
       if (t > LIT - 0.55 && t < LIT + 0.3) {
         i = 7
@@ -784,7 +772,7 @@ const lion = (() => {
   return {
     play: () => {
       if (!ready) {
-        pic.src = 'lion.webp?5'
+        pic.src = 'lion.webp?6'
         let n = 0
         const w = setInterval(() => {
           if (ready || ++n > 40) {
@@ -816,6 +804,9 @@ function tipWords() {
     flat = !!world?.flat
   $('tcount').textContent = L(`You have found ${found.size} of 12.`, `已找到 ${found.size}/12。`)
   $('thint').hidden = all
+  $('treset').hidden = !found.size
+  $('treset').dataset.sure = ''
+  $('treset').textContent = L('Start again', '重新开始')
   $('tnianb').hidden = !all || flat || !world
   $('tnian').textContent = flat
     ? L('You need the 3D tree for this one.', '这个要在 3D 版才看得到。')
@@ -831,6 +822,17 @@ $('tclose').onclick = () => $('tips').close()
 $('tlion').onclick = () => {
   $('tips').close()
   lion.play()
+}
+/* forget the animals found on this device, for the next person or the next demo. Wishes are not touched */
+$('treset').onclick = (e) => {
+  const b = e.currentTarget
+  if (!b.dataset.sure) {
+    b.dataset.sure = 1
+    b.textContent = L('Sure? Tap again', '确定？再点一次')
+    return
+  }
+  mem.set('river-found', [])
+  location.reload()
 }
 $('tnianb').onclick = () => {
   $('tips').close()

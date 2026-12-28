@@ -601,18 +601,6 @@ function wushi(T, lite) {
     )
   })
   BF.roll((u) => ring(0.905 * LEN, (u - 0.5) * O, 0.0), 0.024, 0.08, W, { seg: 40, sd: 7, closed: true })
-  BF.roll(
-    line([
-      [0, 0.22, LEN - 0.06],
-      [0, 0.36, LEN + 0.05],
-      [0, 0.5, LEN + 0.09],
-    ]),
-    (t) => 0.045 + 0.045 * t,
-    0.09,
-    W,
-    { seg: 14, sd: 8 },
-  )
-  BF.ball([0, 0.56, LEN + 0.1], 0.06, 0.08, '#e5241a')
   /* ---- legs: wide trousers in the same cloth and fur, all the way down to the shoes ---- */
   const lr = (t) => 0.16 + 0.035 * Math.sin(t * Math.PI) + 0.015 * t,
     legP = (z, a, o = 0) => {
@@ -840,7 +828,6 @@ function wushi(T, lite) {
     U.b1.value.set(s.hx * 0.6, mx(Math.max(s.hf + 0.34, s.hy - 0.16) + s.bow * 0.5, hfy + 0.42), mx(s.zf - 0.06, -0.7))
     U.b2.value.set((s.rx || 0) * 0.6, mx(s.hb + 0.36 + s.bow, 1.02), mx(s.zb + 0.36, -1.12))
     U.ph.value = t
-    U.tail.value = s.tail
     /* the fur trails a little behind the head as it moves */
     hp.copy(head.position)
     if (first) {

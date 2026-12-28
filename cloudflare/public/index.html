@@ -69,7 +69,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 #lion{position:fixed;z-index:2;background-size:400% 200%;background-position:0 0;visibility:hidden;touch-action:none;filter:drop-shadow(0 6px 12px #02101a90)}#lion.on{visibility:visible}#lion::before{content:'';position:absolute;inset:-14px}
 #show{position:fixed;inset:0;z-index:4;background:#04121cc4;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.dancing #show{opacity:1;visibility:visible}#show canvas{position:absolute;inset:0;width:100%;height:100%}#sskip{position:absolute;right:max(16px,env(safe-area-inset-right));top:12px;min-height:44px;padding:0 14px;font-size:16px;color:#e8efe9;text-shadow:0 1px 6px #000}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #tips{margin:auto;width:min(460px,92vw);max-height:92dvh;overflow:auto;border-radius:10px;background:var(--celadon);padding:22px 22px 24px}#tips::backdrop{background:#04121cb0}#tips h2{font-size:30px;line-height:1.1;padding-right:44px}#tips .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:28px;line-height:1;color:#33525d}
-.tip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;margin-top:14px;align-items:start}.tip i{width:64px;height:64px;border-radius:8px;background:var(--red);color:#ffd98a;font:400 42px/64px var(--han);text-align:center}.tip .face{background:url(lion.webp?5) 0 0/400% 200%,#174f73}.tip .dark{background:#0d2a39;color:#ff8a5c}.tip svg{width:100%;height:100%;fill:none;stroke:#ffce58;stroke-width:3;stroke-linecap:round}.tip h3{font-size:22px;line-height:1.2}.tip p{line-height:1.38}.tip p+p{margin-top:3px;font-weight:700}.tip button{min-height:44px;font-weight:700;color:#8f1c10;text-decoration:underline;text-underline-offset:3px}
+.tip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;margin-top:14px;align-items:start}.tip i{width:64px;height:64px;border-radius:8px;background:var(--red);color:#ffd98a;font:400 42px/64px var(--han);text-align:center}.tip .face{background:url(lion.webp?6) 0 0/400% 200%,#174f73}.tip .dark{background:#0d2a39;color:#ff8a5c}#thint{margin-right:20px}.tip svg{width:100%;height:100%;fill:none;stroke:#ffce58;stroke-width:3;stroke-linecap:round}.tip h3{font-size:22px;line-height:1.2}.tip p{line-height:1.38}.tip p+p{margin-top:3px;font-weight:700}.tip button{min-height:44px;font-weight:700;color:#8f1c10;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:520px){#tips{width:min(880px,97vw);padding:12px 18px}#tips h2{font-size:24px}.tips3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tip{grid-template-columns:1fr;margin-top:8px;align-content:start}.tip i{width:44px;height:44px;font:400 30px/44px var(--han)}.tip h3{font-size:18px;margin-top:4px}.tip p{font-size:15px;line-height:1.28}}
 /* until someone has used it, the music button blinks for the first half minute */
 #music.ask{box-shadow:0 0 0 2px var(--gold);animation:ask 1.6s ease-in-out 18}@keyframes ask{50%{background:var(--gold);box-shadow:0 0 0 9px #e0b56238}}#music.ask svg{animation:askicon 1.6s ease-in-out 18}@keyframes askicon{50%{stroke:var(--ink)}}
@@ -241,7 +241,7 @@ dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-he
  <div class="acts"><button class="btn line" id="gcopy">Copy link</button><button class="btn" type="button" id="gshare" data-zh="发送">Send</button></div><button type="button" id="gsee" data-zh="先看看卡片">See the card first</button></form></dialog>
 <dialog id="tips" aria-labelledby="th"><button type="button" class="x" id="tclose" aria-label="Close" data-zha="关闭">×</button><h2 id="th" tabindex="-1" autofocus data-zh="隐藏惊喜">Hidden surprises</h2><div class="tips3">
  <div class="tip"><i class="face" aria-hidden="true"></i><div><h3 data-zh="舞狮">Lion dance</h3><p data-zh="狮子每隔几秒探头出来，一下子又躲起来。快手点它，看大马高桩舞狮！">A lion peeps out, then hides. Tap it fast and it dances on high poles.</p><button type="button" id="tlion" data-zh="现在就看">Show me now</button></div></div>
- <div class="tip"><i lang="zh" aria-hidden="true">肖</i><div><h3 data-zh="十二生肖">12 zodiac animals</h3><p data-zh="它们躲在河边和树上，看到就点一点。">They hide by the river and in the tree. Tap each one you see.</p><p id="tcount"></p><button type="button" id="thint" data-zh="给我提示">Give me a hint</button></div></div>
+ <div class="tip"><i lang="zh" aria-hidden="true">肖</i><div><h3 data-zh="十二生肖">12 zodiac animals</h3><p data-zh="它们躲在河边和树上，看到就点一点。">They hide by the river and in the tree. Tap each one you see.</p><p id="tcount"></p><button type="button" id="thint" data-zh="给我提示">Give me a hint</button><button type="button" id="treset"></button></div></div>
  <div class="tip"><i class="dark" lang="zh" aria-hidden="true">年</i><div><h3 data-zh="打年兽">The Nian monster</h3><p data-zh="找齐十二生肖，再点一点三只羊，让它们着火。年兽就会出现，三羊合力打年兽！">Find all 12 animals, then tap the three goats to set them on fire. The Nian comes, and they fight it.</p><p id="tnian"></p><button type="button" id="tnianb" data-zh="现在就看">Show me now</button></div></div>
  <div class="tip"><i class="dark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 19V8M24 29v11M19 24H8M29 24h11M20.500 20.500l-8-8M27.500 27.500l8 8M27.500 20.500l8-8M20.500 27.500l-8 8"/></svg></i><div><h3 data-zh="烟花">Fireworks</h3><p data-zh="点一下天空，就会放烟花。">Tap anywhere in the sky to set one off.</p><button type="button" id="tfire" data-zh="现在就放">Light some now</button></div></div></div></dialog>
 <dialog id="hello" aria-labelledby="hto hmsg"><form id="hform"><div id="hcard"><canvas id="hcan" aria-hidden="true"></canvas><div><p id="hto"></p><p id="hmsg"></p><p id="hfrom"></p></div></div><button class="btn" data-zh="打开">Open it</button></form></dialog>
@@ -5685,18 +5685,6 @@ function wushi(T, lite) {
     )
   })
   BF.roll((u) => ring(0.905 * LEN, (u - 0.5) * O, 0.0), 0.024, 0.08, W, { seg: 40, sd: 7, closed: true })
-  BF.roll(
-    line([
-      [0, 0.22, LEN - 0.06],
-      [0, 0.36, LEN + 0.05],
-      [0, 0.5, LEN + 0.09],
-    ]),
-    (t) => 0.045 + 0.045 * t,
-    0.09,
-    W,
-    { seg: 14, sd: 8 },
-  )
-  BF.ball([0, 0.56, LEN + 0.1], 0.06, 0.08, '#e5241a')
   /* ---- legs: wide trousers in the same cloth and fur, all the way down to the shoes ---- */
   const lr = (t) => 0.16 + 0.035 * Math.sin(t * Math.PI) + 0.015 * t,
     legP = (z, a, o = 0) => {
@@ -5924,7 +5912,6 @@ function wushi(T, lite) {
     U.b1.value.set(s.hx * 0.6, mx(Math.max(s.hf + 0.34, s.hy - 0.16) + s.bow * 0.5, hfy + 0.42), mx(s.zf - 0.06, -0.7))
     U.b2.value.set((s.rx || 0) * 0.6, mx(s.hb + 0.36 + s.bow, 1.02), mx(s.zb + 0.36, -1.12))
     U.ph.value = t
-    U.tail.value = s.tail
     /* the fur trails a little behind the head as it moves */
     hp.copy(head.position)
     if (first) {
@@ -6504,17 +6491,15 @@ const lion = (() => {
     [2.9, [0.341, 0.821], [0.621, 0.855]],
     [3.3, [0.36, 0.812], [0.606, 0.842]],
   ]
-  /* when each part starts, in seconds. The lion lands on the right poles, leaps to the left ones, then to the middle for the big finish */
-  const DANCE = 0.75,
-    HOP = 1.85,
-    LEFT = 2.55,
-    DROP = 2.7,
-    LIT = 4.1,
-    TALL = 5.2,
-    TOP = 6.9,
-    BANG = 7.5,
-    MID = 8.4,
-    END = still ? 6 : 13.4
+  /* when each part starts, in seconds. The lion lands on the left poles, and hops to the middle for the big finish */
+  const DANCE = 0.8,
+    DROP = 2.6,
+    LIT = 4,
+    TALL = 5.1,
+    TOP = 6.8,
+    BANG = 7.4,
+    MID = 8.1,
+    END = still ? 6 : 13.2
   let ready = false,
     timer = 0,
     seen = 0,
@@ -6538,7 +6523,7 @@ const lion = (() => {
     ready = true
   }
   setTimeout(() => {
-    pic.src = 'lion.webp?5'
+    pic.src = 'lion.webp?6'
   }, 2500)
 
   /* ---- peeping out ---- */
@@ -7054,8 +7039,6 @@ const lion = (() => {
     for (const n of [0, 2]) brace(px[n], px[n + 1], py[n] + U * 0.42 + Math.min(sink, H))
     px.forEach((x, n) => post(x, py[n] + Math.min(sink, H)))
     const on = (n) => [px[n], py[n]],
-      R = [on(3), on(2)],
-      Lf = [on(1), on(0)],
       Lr = [on(0), on(1)],
       C = [on(1), on(2)],
       lerp = (a, b, e) => a.map((p, n) => [p[0] + (b[n][0] - p[0]) * e, p[1] + (b[n][1] - p[1]) * e]),
@@ -7077,27 +7060,19 @@ const lion = (() => {
       const q = lim(t / DANCE),
         z0 = (o.s * 1.1) / 3,
         st = [
-          [o.x + z0 * 0.55, o.y + o.s * 0.5],
           [o.x - z0 * 0.55, o.y + o.s * 0.5],
+          [o.x + z0 * 0.55, o.y + o.s * 0.5],
         ]
       z = z0 + (U - z0) * soft(q)
-      at = fly(st, R, q, H * 0.16)
-      i = 5
-    } else if (t >= HOP && t < LEFT) {
-      at = fly(R, Lf, (t - HOP) / (LEFT - HOP), U * 0.95)
+      at = fly(st, Lr, q, H * 0.1)
       i = 5
     } else if (t >= BANG && t < MID) {
-      at = fly(Lr, C, (t - BANG) / (MID - BANG), U * 1.25)
+      at = fly(Lr, C, (t - BANG) / (MID - BANG), U * 0.5)
       i = 5
     } else {
       const b = ((beat % 16) + 16) % 16
       sq = 1 - 0.05 * Math.exp(-(((t - DANCE) / bt) % 3) * 3)
-      at = t < HOP ? R : t < BANG ? Lr : C
-      if (t >= LEFT && t < LEFT + 0.24) {
-        const q = (t - LEFT) / 0.24
-        turn = Math.max(0.06, Math.abs(1 - 2 * q))
-        if (q < 0.5) at = Lf
-      }
+      at = t < BANG ? Lr : C
       i = [2, 6, 2, 3, 3, 7, 2, 6][Math.floor(Math.max(0, beat) / 3) % 8]
       if (t > LIT - 0.55 && t < LIT + 0.3) {
         i = 7
@@ -7241,7 +7216,7 @@ const lion = (() => {
   return {
     play: () => {
       if (!ready) {
-        pic.src = 'lion.webp?5'
+        pic.src = 'lion.webp?6'
         let n = 0
         const w = setInterval(() => {
           if (ready || ++n > 40) {
@@ -7273,6 +7248,9 @@ function tipWords() {
     flat = !!world?.flat
   $('tcount').textContent = L(`You have found ${found.size} of 12.`, `已找到 ${found.size}/12。`)
   $('thint').hidden = all
+  $('treset').hidden = !found.size
+  $('treset').dataset.sure = ''
+  $('treset').textContent = L('Start again', '重新开始')
   $('tnianb').hidden = !all || flat || !world
   $('tnian').textContent = flat
     ? L('You need the 3D tree for this one.', '这个要在 3D 版才看得到。')
@@ -7288,6 +7266,17 @@ $('tclose').onclick = () => $('tips').close()
 $('tlion').onclick = () => {
   $('tips').close()
   lion.play()
+}
+/* forget the animals found on this device, for the next person or the next demo. Wishes are not touched */
+$('treset').onclick = (e) => {
+  const b = e.currentTarget
+  if (!b.dataset.sure) {
+    b.dataset.sure = 1
+    b.textContent = L('Sure? Tap again', '确定？再点一次')
+    return
+  }
+  mem.set('river-found', [])
+  location.reload()
 }
 $('tnianb').onclick = () => {
   $('tips').close()
@@ -10810,8 +10799,8 @@ async function dance(end) {
       .setY(s.h[i]),
   )
   s.R = s.P.map((p) => p.clone().addScaledVector(s.u, 0.27 * s.K))
-  s.R0 = s.R[0].clone().addScaledVector(s.u, tl ? -4.2 : -5.6)
-  s.R0.y = 0.2
+  s.R0 = s.R[1].clone().addScaledVector(s.u, tl ? -4.2 : -5.6)
+  s.R0.y = 0.7
   s.D = tl ? 15.6 : 13.2
   s.vw = 2 * Math.tan((cam.fov * Math.PI) / 360) * s.D * a
   s.look = V(s.Q.x + (tl ? 0.42 : 0.75), s.h[2] + (tl ? 2.8 : 2.45), -6)
@@ -10890,20 +10879,19 @@ const dA = V(0, 0, 0),
   dC = V(0, 0, 0),
   dQ = new T.Quaternion(),
   dE = new T.Euler()
-/* the story, in seconds. It behaves like a happy, curious puppy: hop on, shake, bow, hop, get a fright and jump back, sniff, come again, sit and look at you */
-const IN = 1.0,
-  J1 = 3.65,
-  J2 = 6.0,
-  JB = 7.0,
-  J3 = 8.75,
-  FACE = 9.85,
-  DROP = 12.0,
-  TALL = 13.0,
-  FIRE = 13.6,
-  ENDF = 16.2,
-  BANG = 16.6,
-  OVER = 22.6,
-  HOP = 0.62
+/* the story, in seconds. It behaves like a calm, curious puppy: hop on, shake, look around, bow, sniff, one hop, then sit and look at you. The first pair of poles stays under water */
+const IN = 0.9,
+  LAND = 1.65,
+  BOW = 3.45,
+  J2 = 5.75,
+  FACE = 6.6,
+  DROP = 8.7,
+  TALL = 9.7,
+  FIRE = 10.3,
+  ENDF = 12.9,
+  BANG = 13.3,
+  OVER = 18.9,
+  HOP = 0.56
 function dancing(dt, t) {
   const s = epic,
     { L, K } = s,
@@ -10932,14 +10920,9 @@ function dancing(dt, t) {
     sfx.whoosh()
     caption('醒狮！', word('The lion is awake!', '狮子醒来了！'))
   })
-  cue(s, 2, J1 + 0.75, () => caption('高桩舞狮', word('High pole lion dance, Malaysian style', '大马高桩舞狮')))
-  if (s.n === 3 && e > J1 + 2.1 && !s.shy && $('ebig').textContent) $('ebig').textContent = ''
-  if (s.n === 3 && e > JB - 0.02 && !s.shy) {
-    s.shy = 1
-    caption('', word('Oh! What was that?', '咦？那是什么？'))
-    sfx.squeak(9)
-  }
-  if (s.n === 2 && e > IN + 1.5 && $('ebig').textContent) $('ebig').textContent = ''
+  cue(s, 2, BOW - 0.1, () => caption('高桩舞狮', word('High pole lion dance, Malaysian style', '大马高桩舞狮')))
+  if (s.n === 3 && e > J2 - 0.3 && $('ebig').textContent) $('ebig').textContent = ''
+  if (s.n === 2 && e > IN + 1.7 && $('ebig').textContent) $('ebig').textContent = ''
   cue(s, 3, FACE, () => {
     caption()
     sfx.squeak(2)
@@ -10974,12 +10957,12 @@ function dancing(dt, t) {
   for (let i = 0; i < 6; i++) {
     const p = s.P[i >> 1],
       sd = i % 2 ? 0.51 : -0.51,
-      u = ease(span(e, 0.05 + i * 0.11, 0.75 + i * 0.11)),
-      y = mix(-1.2, p.y, 1 - Math.pow(1 - u, 2) * (1 - u * 0.35)),
+      u = ease(span(e, 0.02 + (i - 2) * 0.13, 0.72 + (i - 2) * 0.13)),
+      y = i < 2 ? -9 : mix(-1.2, p.y, 1 - Math.pow(1 - u, 2) * (1 - u * 0.35)),
       x = p.x + s.u.x * sd * K,
       z = p.z + s.u.z * sd * K
     s.poles.setMatrixAt(i, M.compose(dA.set(x, y, z), dQ.identity(), S.setScalar(1)))
-    if (u > 0 && u < 1 && Math.random() < dt * 7) ripple(x, z, 0.55)
+    if (i > 1 && u > 0 && u < 1 && Math.random() < dt * 7) ripple(x, z, 0.55)
     if (i % 2 === 0)
       for (const [k, r, oy] of [
         [0, 0, -0.55],
@@ -11012,26 +10995,15 @@ function dancing(dt, t) {
     R = dA
     return true
   }
-  if (!(
-    leap(s.R0, s.R[0], IN, IN + 0.8, 0.75) ||
-    leap(s.R[0], s.R[1], J1, J1 + HOP, 0.5) ||
-    leap(s.R[1], s.R[2], J2, J2 + HOP, 0.5) ||
-    leap(s.R[2], s.R[1], JB, JB + 0.5, 0.42, 1) ||
-    leap(s.R[1], s.R[2], J3, J3 + HOP, 0.6) ||
-    leap(s.R[2], s.R[2], BANG + 0.04, BANG + 0.62, 0.62, 1)
-  )) {
-    R = e < IN ? s.R0 : e < J1 ? s.R[0] : e < J2 ? s.R[1] : e < JB ? s.R[2] : e < J3 ? s.R[1] : s.R[2]
+  if (!(leap(s.R0, s.R[1], IN, LAND, 0.7) || leap(s.R[1], s.R[2], J2, J2 + HOP, 0.42))) {
+    R = e < IN ? s.R0 : e < J2 ? s.R[1] : s.R[2]
     gy = R.y
   }
   s.gy = gy
   s.dt = dt
   for (const [n, at] of [
-    [0, IN + 0.8],
-    [1, J1 + HOP],
+    [1, LAND],
     [2, J2 + HOP],
-    [1, JB + 0.5],
-    [2, J3 + HOP],
-    [3, BANG + 0.62],
   ])
     if (e >= at && e - dt < at) {
       sfx.drum(1.2)
@@ -11042,10 +11014,10 @@ function dancing(dt, t) {
           ripple(s.P[n].x + (Math.random() - 0.5) * 1.6, s.P[n].z + (Math.random() - 0.5) * 1.2, 0.35)
     }
   /* drums and cymbals */
-  if (be !== s.beat && e > IN + 0.8 && e < OVER - 1) {
+  if (be !== s.beat && e > LAND - 0.05 && e < OVER - 1) {
     s.beat = be
     const n = ((be % 8) + 8) % 8,
-      soft = (e > FACE && e < DROP) || (e > JB && e < J3) ? 0.35 : 1
+      soft = (e > FACE && e < DROP) || (e > BOW + 1.2 && e < J2 - 0.3) ? 0.4 : 1
     if (n !== 6) sfx.drum((n === 0 || n === 3 ? 1 : 0.6) * soft)
     if (n === 2 || n === 5 || n === 7) sfx.cymbal(0.55 * soft)
   }
@@ -11054,7 +11026,6 @@ function dancing(dt, t) {
     blink = (q) => Math.max(0, 1 - Math.abs(q) / 0.09),
     win = (a, b2, f = 0.22) => smooth(e, a, a + f) * (1 - smooth(e, b2 - f, b2)),
     F0 = L.rest().f
-  let wag = 0.55
   J.hy = 1.15 + Math.sin(t * 2.6) * 0.018
   J.yaw = toCam
   J.roll = Math.sin(t * 1.3) * 0.06
@@ -11071,9 +11042,9 @@ function dancing(dt, t) {
   const shiver = (a, d = 0.85) => {
     const k = win(a, a + d, 0.12)
     if (!k) return
-    J.roll += Math.sin(e * 41) * 0.42 * k
+    J.roll += Math.sin(e * 41) * 0.34 * k
     J.hx += Math.sin(e * 41 - 0.8) * 0.07 * k
-    J.rx = Math.sin(e * 41 - 2) * 0.1 * k
+    J.rx = Math.sin(e * 41 - 2) * 0.04 * k
     J.lid = Math.max(J.lid, 0.95 * k)
     J.jaw = mix(J.jaw, 0.05, k)
     J.ear = Math.sin(e * 41 + 1) * 0.5 * k
@@ -11090,7 +11061,6 @@ function dancing(dt, t) {
     J.pitch = mix(J.pitch, -0.26, k)
     J.jaw = mix(J.jaw, 0.42, k)
     for (const n of [0, 1]) J.f[n] = [F0[n][0] * (1 + 0.25 * k), 0, F0[n][2] + 0.17 * k]
-    wag = mix(wag, 1.6, k)
     J.roll += Math.sin(e * 4.2) * 0.16 * k
     J.hx += Math.sin(e * 4.2) * 0.04 * k
   }
@@ -11104,7 +11074,6 @@ function dancing(dt, t) {
     J.roll = mix(J.roll, 0, k)
     J.hf = mix(J.hf, 0.52, k)
     J.jaw = mix(J.jaw, 0.08, k)
-    wag = mix(wag, 0.25, k)
   }
   const sit = (a, b2) => {
     const k = win(a, b2, 0.3)
@@ -11114,15 +11083,10 @@ function dancing(dt, t) {
     J.hy = mix(J.hy, 1.2, k)
     J.bow = mix(J.bow, 0.16, k)
   }
-  shiver(IN + 1.0)
-  look(IN + 1.95, toCam + 0.62, 0.12, IN + 2.5)
-  playbow(J1 + HOP + 0.12, J2 - 0.4)
-  if (e > JB - 0.3 && e < JB + 0.7) {
-    J.lid = 0
-    J.jaw = 0.05
-  }
-  look(JB + 0.62, -0.05, 0.32, JB + 1.05)
-  sniff(JB + 0.95, J3 - 0.25)
+  shiver(LAND + 0.2, 0.75)
+  look(LAND + 1.1, toCam + 0.6, 0.1, LAND + 1.75)
+  playbow(BOW, BOW + 1.35)
+  sniff(BOW + 1.4, J2 - 0.32)
   if (e > FACE - 0.15 && e < DROP + 0.05) {
     const q = e - FACE
     sit(FACE - 0.2, DROP + 0.1)
@@ -11134,7 +11098,6 @@ function dancing(dt, t) {
     J.jaw = q > 1.35 && q < 1.95 ? 0.22 + 0.2 * Math.abs(Math.sin(q * 9)) : 0.1
     J.lid = Math.max(blink(q - 0.55), blink(q - 0.78))
     J.ear = q > 0.85 && q < 1.25 ? Math.sin(q * 40) * 0.4 : 0
-    wag = 1.1
     if (q > 1.35 && q < 2) {
       J.f = F0.map((a) => [...a])
       J.f[0] = [0.24, 0.3 + 0.07 * Math.sin(q * 16), 0.42]
@@ -11146,7 +11109,6 @@ function dancing(dt, t) {
     J.pitch = -0.3 * smooth(e, DROP + 0.1, DROP + 0.5)
     J.roll = 0.26 * win(DROP + 0.35, TALL, 0.2)
     J.jaw = 0.28
-    wag = 0.9
   }
   const rear = Math.min(
     1,
@@ -11164,7 +11126,6 @@ function dancing(dt, t) {
     J.roll = Math.sin(e * 2.2) * 0.12
     J.jaw = 0.36 + 0.06 * Math.sin(e * 6)
     J.hx = Math.sin(e * 2.2) * 0.06
-    wag = 1
   }
   if (e > ENDF && e < BANG) {
     J.pitch = -0.28
@@ -11172,26 +11133,29 @@ function dancing(dt, t) {
     J.lid = 0
     J.hy = 1.02
   }
+  if (e >= BANG && e < BANG + 0.7) {
+    const k = 1 - smooth(e, BANG + 0.1, BANG + 0.7)
+    J.hy -= 0.16 * k
+    J.hf -= 0.1 * k
+    J.hb -= 0.08 * k
+    J.lid = 0.9 * k
+    J.pitch = -0.05
+  }
   if (e > BANG + 0.6) {
-    wag = Math.max(wag, 1.2)
     J.jaw = Math.max(J.jaw, 0.34)
-    playbow(BANG + 0.85, BANG + 2.7)
+    playbow(BANG + 0.8, BANG + 2.6)
     look(BANG + 4.5, toCam + 0.55, 0.1, BANG + 5.1)
     look(BANG + 5.05, toCam - 0.5, -0.12, BANG + 5.7)
   }
-  /* a wiggle of the bottom before each hop */
+  /* it gathers itself before the hop */
   if (crouch) {
-    const w = air < 0 && (e < J1 || (e > J1 + HOP && e < J2) || (e > JB + 0.6 && e < J3)) ? crouch : 0
     J.hy -= 0.2 * crouch
     J.hf -= 0.13 * crouch
     J.hb -= 0.1 * crouch
     J.pitch += 0.1 * crouch
-    J.rx = (J.rx || 0) + Math.sin(e * 24) * 0.09 * w
-    J.yaw = mix(J.yaw, toCam * 0.35, crouch * (back ? 0 : 1))
+    J.yaw = mix(J.yaw, toCam * 0.35, crouch)
     J.f = F0
   }
-  J.tail = Math.sin(t * 13) * wag
-  J.rx = (J.rx || 0) + Math.sin(t * 13 + 0.6) * 0.035 * wag
   J.sway = 0.35
   let tip = 0
   if (air >= 0) {
@@ -11482,20 +11446,16 @@ function filming(t) {
   } else if (e < FACE - 0.12) {
     /* stay beside it, and let it be the one that moves */ const d = tl ? 10.2 : 8
     fA.set(g.x, s.gy + (tl ? 1.22 : 1.25) * K + (g.y - s.gy) * 0.3, g.z)
-    if (e < IN + 1.2) fA.x = Math.max(fA.x, s.P[0].x - 0.3)
+    if (e < IN + 1.2) fA.x = Math.max(fA.x, s.P[1].x - 0.3)
     if (s.fc !== 1) {
       ;(s.fo ??= V(0, 0, 0)).copy(fA)
       s.fc = 1
     }
     s.fo.lerp(fA, 1 - Math.exp(-5 * (s.dt || 0.016)))
     fB.copy(s.fo)
-    const k = smooth(e, J1, J3)
-    q1.set(
-      fB.x + mix(1.2, 2, k),
-      fB.y + mix(0.15, -0.35, k),
-      fB.z + d - win2(e, J1 + HOP, J2) * 1.3 - win2(e, JB + 0.6, J3) * 1.1,
-    )
-    q2.set(fB.x + (tl ? 0.12 : 0.4), fB.y - win2(e, J1 + HOP, J2) * 0.18, fB.z)
+    const k = smooth(e, BOW, J2 + 0.4)
+    q1.set(fB.x + mix(1.2, 2, k), fB.y + mix(0.15, -0.35, k), fB.z + d - win2(e, BOW - 0.1, J2 - 0.1) * 1.4)
+    q2.set(fB.x + (tl ? 0.12 : 0.4), fB.y - win2(e, BOW - 0.1, J2 - 0.1) * 0.18, fB.z)
   } else if (e < DROP - 0.02) {
     /* face to face */ const k = ease(span(e, FACE - 0.12, DROP)),
       an = mix(0.42, 0.62, k),
@@ -11891,7 +11851,7 @@ function filming(t) {
     if (!run) return
     requestAnimationFrame(loop)
     const raw = now - last,
-      cover = document.querySelector('dialog[open]') || lion.state.t < 7.3
+      cover = document.querySelector('dialog[open]') || lion.state.t < 7.2
     /* a phone left alone draws 30 frames a second: it looks the same and stays cooler */
     const calm =
         small &&
