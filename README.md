@@ -133,7 +133,7 @@ The forecast, the goats and the countdown are for 2027. For another year you'd n
 
 ## What it stores
 
-The wish, the name, the design and the time, in one small file in the `data` folder on your own hosting. To stop spam it also keeps a scrambled form of the sender's IP address, which is cleared an hour later, the next time someone writes. No accounts, no cookies, no tracking. The page loads Three.js from jsDelivr and fonts from Google. Everyone with the link can read the wishes, so don't put anything private in one.
+The wish, the name, the design and the time, in one small file in the `data` folder on your own hosting. To stop spam it also keeps a scrambled form of the sender's IP address, which is cleared an hour later, the next time someone writes. No accounts, no cookies, no tracking. Everything comes from your own site, except the fonts, which come from Google. Everyone with the link can read the wishes, so don't put anything private in one.
 
 ## Credits and licence
 

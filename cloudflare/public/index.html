@@ -38,6 +38,8 @@ html:lang(zh-Hans) :is(h3,.lead .how,.ages b,.mon b){font-family:inherit;font-we
 html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) #say{font-size:26px}html:lang(zh-Hans) .lead .how{font-size:20px;line-height:1.5}html:lang(zh-Hans) .body h3{font-size:21px}html:lang(zh-Hans) .ages b{font-size:20px}html:lang(zh-Hans) .mon b{font-size:18px}
 #stage{position:fixed;inset:0;touch-action:none;opacity:0;transition:opacity 1.2s}
 #stage.on{opacity:1}
+#stage.still{background:url(tree.jpg) 68% 50%/cover}.flat #hunt,.flat #count span{display:none!important}
+#stuck{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);width:min(400px,86vw);text-align:center;font-size:19px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 10px #051624}#stuck.on{opacity:1}#stuck .btn{display:none;margin-top:14px}#stuck.bad{background:#0a2a3cf0;box-shadow:inset 0 0 0 1px #e0a94588;border-radius:12px;padding:20px 20px 22px;text-shadow:none}#stuck.bad .btn{display:inline-flex;pointer-events:auto}.reading #stuck,.throwing #stuck{opacity:0}
 #stage canvas{display:block;width:100%;height:100%}
 #silk{position:fixed;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,#0000 1px 3px)}
 #ui{position:fixed;inset:0;pointer-events:none;padding:clamp(18px,4vh,44px) clamp(18px,4vw,60px) clamp(20px,4.500vh,44px);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .4s;background:linear-gradient(90deg,#05162499,#05162400 46%)}
@@ -87,6 +89,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 </style>
 <div id="stage" role="img" aria-label="A blossom tree on a riverbank at night with red packets in its branches, zodiac animals hiding around it, a full moon and ink-wash hills" data-zha="夜里河边的一棵花树，枝上挂着红包，十二生肖藏在四周，天上有满月，远处是水墨山水"></div>
 <div id="silk"></div>
+<div id="stuck" role="status"><p></p><button class="btn" data-zh="再试一次">Try again</button></div>
 <main id="ui">
  <div class="head"><div class="scroll4" lang="zh" aria-hidden="true">羊年大吉<span class="seal">丁未</span></div>
   <div><h1 data-zh="新春快乐">Happy Year of the Goat</h1><p id="count"></p><button id="hunt"><span id="hz" class="hz" lang="zh" aria-hidden="true"></span><span id="hn"></span></button></div></div>
@@ -208,15 +211,15 @@ dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-he
  <div class="acts"><button class="btn line" id="gcopy">Copy link</button><button class="btn" type="button" id="gshare" data-zh="发送">Send</button></div><button type="button" id="gsee" data-zh="先看看卡片">See the card first</button></form></dialog>
 <dialog id="hello" aria-labelledby="hto hmsg"><form id="hform"><div id="hcard"><canvas id="hcan" aria-hidden="true"></canvas><div><p id="hto"></p><p id="hmsg"></p><p id="hfrom"></p></div></div><button class="btn" data-zh="打开">Open it</button></form></dialog>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/objects/Reflector.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/RenderPass.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/OutputPass.js">
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+<link rel="modulepreload" href="./lib/three/build/three.module.min.js">
+<link rel="modulepreload" href="./lib/three/build/three.core.min.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/objects/Reflector.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="./lib/three/examples/jsm/postprocessing/OutputPass.js">
 
 <script type="module">
 const $ = (id) => document.getElementById(id),
@@ -4737,7 +4740,13 @@ async function build() {
     return a + (b - a) * (seed / 2147483647)
   }
   const small = Math.min(screen.width, screen.height) < 600
-  const gl = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  const make = (o) => new T.WebGLRenderer({ antialias: false, ...o })
+  let gl
+  try {
+    gl = make({ powerPreference: 'high-performance' })
+  } catch {
+    gl = make({})
+  }
   const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
     lowest = 3
   let q = clamp(
@@ -8257,10 +8266,54 @@ $('lang').onclick = () => {
   drawHunt()
   pics()
   cardText()
+  stuckAt(stuck)
   $('say').classList.remove('on')
 }
 speak()
+/* say so while the scene loads, and explain when it can't run. Wishes, forecasts and greetings work without it */
+let stuck = ''
+const STUCK = {
+  wait: ['Growing the tree\u2026', '许愿树长出来了，请等一等\u2026'],
+  slow: ['Still loading. The first visit takes longer on a slow connection.', '还在加载，第一次打开会比较慢。'],
+  gl: [
+    'This browser can\u2019t show the 3D tree right now. Restart the browser, turn on \u201cgraphics acceleration\u201d in its settings, or open this page in another browser. You can still hang and read wishes here.',
+    '这个浏览器暂时显示不了 3D 许愿树。请重开浏览器、在设置里打开“图形加速”，或换一个浏览器。你还是可以在这里挂心愿、看心愿。',
+  ],
+  net: [
+    'The 3D tree didn\u2019t finish loading. Check your connection or turn off your ad blocker for this page, then try again. You can still hang and read wishes here.',
+    '3D 许愿树没有加载完。请检查网络，或为这个网页关掉广告拦截，再试一次。你还是可以在这里挂心愿、看心愿。',
+  ],
+}
+function stuckAt(k) {
+  stuck = k
+  const e = $('stuck'),
+    bad = k === 'gl' || k === 'net'
+  e.className = k ? (bad ? 'on bad' : 'on') : ''
+  if (k) e.firstElementChild.textContent = L(...STUCK[k])
+  document.body.classList.toggle('flat', bad)
+  if (bad) {
+    const i = new Image()
+    i.onload = () => {
+      if (stuck === k) $('stage').classList.add('still', 'on')
+    }
+    i.src = 'tree.jpg'
+  } else $('stage').classList.remove('still')
+}
+$('stuck').lastElementChild.onclick = () => location.reload()
+const can3d = () => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+}
 function start(d) {
+  const t1 = setTimeout(stuckAt, 900, 'wait'),
+    t2 = setTimeout(stuckAt, 15000, 'slow'),
+    calm = () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
   build()
@@ -8269,8 +8322,24 @@ function start(d) {
       w.sync(wall.list)
       $('stage').classList.add('on')
       if (cheer) celebrate()
+      calm()
+      stuckAt('')
+      let lost
+      const cv = w.gl.domElement
+      cv.addEventListener('webglcontextlost', () => {
+        lost = setTimeout(stuckAt, 3000, 'gl')
+      })
+      cv.addEventListener('webglcontextrestored', () => {
+        clearTimeout(lost)
+        stuckAt('')
+      })
     })
-    .catch((e) => console.error(e))
+    .catch((e) => {
+      console.error(e)
+      calm()
+      $('stage').querySelector('canvas')?.remove()
+      stuckAt(can3d() ? 'net' : 'gl')
+    })
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data)

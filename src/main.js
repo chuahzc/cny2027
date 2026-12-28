@@ -234,10 +234,54 @@ $('lang').onclick = () => {
   drawHunt()
   pics()
   cardText()
+  stuckAt(stuck)
   $('say').classList.remove('on')
 }
 speak()
+/* say so while the scene loads, and explain when it can't run. Wishes, forecasts and greetings work without it */
+let stuck = ''
+const STUCK = {
+  wait: ['Growing the tree\u2026', '许愿树长出来了，请等一等\u2026'],
+  slow: ['Still loading. The first visit takes longer on a slow connection.', '还在加载，第一次打开会比较慢。'],
+  gl: [
+    'This browser can\u2019t show the 3D tree right now. Restart the browser, turn on \u201cgraphics acceleration\u201d in its settings, or open this page in another browser. You can still hang and read wishes here.',
+    '这个浏览器暂时显示不了 3D 许愿树。请重开浏览器、在设置里打开“图形加速”，或换一个浏览器。你还是可以在这里挂心愿、看心愿。',
+  ],
+  net: [
+    'The 3D tree didn\u2019t finish loading. Check your connection or turn off your ad blocker for this page, then try again. You can still hang and read wishes here.',
+    '3D 许愿树没有加载完。请检查网络，或为这个网页关掉广告拦截，再试一次。你还是可以在这里挂心愿、看心愿。',
+  ],
+}
+function stuckAt(k) {
+  stuck = k
+  const e = $('stuck'),
+    bad = k === 'gl' || k === 'net'
+  e.className = k ? (bad ? 'on bad' : 'on') : ''
+  if (k) e.firstElementChild.textContent = L(...STUCK[k])
+  document.body.classList.toggle('flat', bad)
+  if (bad) {
+    const i = new Image()
+    i.onload = () => {
+      if (stuck === k) $('stage').classList.add('still', 'on')
+    }
+    i.src = 'tree.jpg'
+  } else $('stage').classList.remove('still')
+}
+$('stuck').lastElementChild.onclick = () => location.reload()
+const can3d = () => {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+}
 function start(d) {
+  const t1 = setTimeout(stuckAt, 900, 'wait'),
+    t2 = setTimeout(stuckAt, 15000, 'slow'),
+    calm = () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
   build()
@@ -246,8 +290,24 @@ function start(d) {
       w.sync(wall.list)
       $('stage').classList.add('on')
       if (cheer) celebrate()
+      calm()
+      stuckAt('')
+      let lost
+      const cv = w.gl.domElement
+      cv.addEventListener('webglcontextlost', () => {
+        lost = setTimeout(stuckAt, 3000, 'gl')
+      })
+      cv.addEventListener('webglcontextrestored', () => {
+        clearTimeout(lost)
+        stuckAt('')
+      })
     })
-    .catch((e) => console.error(e))
+    .catch((e) => {
+      console.error(e)
+      calm()
+      $('stage').querySelector('canvas')?.remove()
+      stuckAt(can3d() ? 'net' : 'gl')
+    })
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data)

@@ -28,7 +28,8 @@ def main() -> None:
     url = (sys.argv[1] if len(sys.argv) > 1 else 'https://example.com/cny/').rstrip('/') + '/'
     if not re.fullmatch(r'https?://[^\s"<>]+', url):
         sys.exit('Give the full address, such as https://your-site.com/cny/')
-    page = include('page.html')
+    # the 3D library is served from the same site, so an ad blocker or a slow outside service can't stop it
+    page = include('page.html').replace('https://cdn.jsdelivr.net/npm/three@0.180.0/', './lib/three/')
     share = '\n'.join([
         '<meta property="og:title" content="Hang a wish on the tree 羊年许愿树">',
         '<meta property="og:description" content="Write it on a red packet, throw it into the branches, and find the 12 zodiac animals.">',

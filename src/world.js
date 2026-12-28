@@ -35,7 +35,13 @@ async function build() {
     return a + (b - a) * (seed / 2147483647)
   }
   const small = Math.min(screen.width, screen.height) < 600
-  const gl = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  const make = (o) => new T.WebGLRenderer({ antialias: false, ...o })
+  let gl
+  try {
+    gl = make({ powerPreference: 'high-performance' })
+  } catch {
+    gl = make({})
+  }
   const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
     lowest = 3
   let q = clamp(

@@ -13,7 +13,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');
 header('Vary: Host', false);
 header('ETag: ' . $tag);
-header("Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/three@0.180.0/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 if (str_replace(['W/', '-gzip', '-br'], '', (string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $tag) {
     http_response_code(304);
     exit;
