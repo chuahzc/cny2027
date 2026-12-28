@@ -85,7 +85,7 @@ Open `cloudflare/src/settings.js` on GitHub and press the pencil. You can change
 
 ### Remove a bad wish
 
-Add `#keeper` to the end of your address and type your password. A **Delete** button appears next to every wish. Close the tab when you're done.
+Add `#keeper` to the end of your address and type your password. A **Delete** button appears next to every wish, and **Delete all wishes** clears the whole tree. Press **Sign out** when you're done.
 
 People can also remove their own wish, from the same phone or computer they sent it from. Links, phone numbers and blocked words are refused automatically. If people start posting rubbish, set `checkFirst` to `true` in the settings, and every new wish waits for you.
 
@@ -99,7 +99,9 @@ Replace `cloudflare/public/share.jpg` with your own picture, 1200 x 630.
 
 ### Show it at an event
 
-Progress is kept in each visitor's own browser, so everyone starts at 0 of 12. If people share one screen, press the light bulb, then **Start again** before the next person plays. Or open it in a private window, and close that window after each round. Wishes are shared by everyone and stay on the tree until you remove them.
+Progress is kept in each visitor's own browser, so everyone starts at 0 of 12. If people share one screen, open it in a private window, and close that window after each round.
+
+Wishes are public and shared by everyone. To clear your test wishes, or start fresh after an event, sign in with `#keeper` and press **Delete all wishes**. Only the first wish is left. **Save a copy** gives you a spreadsheet file first. Sign out before you hand the screen to anyone.
 
 ### If something goes wrong
 
@@ -183,4 +185,4 @@ The forecast, the goats and the countdown are for 2027. For another year you'd n
 
 页面最下面写着制作人的名字，分享之前记得换成你自己的：在 `cloudflare/public/index.html` 和 `src/page.html` 里找 `Built by`。
 
-要删除不好的心愿，在网址后面加上 `#keeper`，输入密码就可以。**密码只放在 Cloudflare，千万不要写进这里的任何文件。**
+要删除不好的心愿，在网址后面加上 `#keeper`，输入密码就可以，也可以按 **删除全部心愿** 一次清空。用完记得登出。**密码只放在 Cloudflare，千万不要写进这里的任何文件。**

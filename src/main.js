@@ -198,6 +198,10 @@ if (self.visualViewport) {
 let sayT
 function say(t, ms = 3200) {
   $('say').textContent = t
+  /* always just above the buttons */ {
+    const a = document.querySelector('.acts').getBoundingClientRect()
+    if (a.height) $('say').style.bottom = innerHeight - a.top + 12 + 'px'
+  }
   $('say').classList.add('on')
   clearTimeout(sayT)
   sayT = setTimeout(() => $('say').classList.remove('on'), ms)

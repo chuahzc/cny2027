@@ -177,6 +177,88 @@ const el = (t, c, x) => {
   return e
 }
 let shown = []
+/* only after signing in: keep a copy, clear the whole tree, or start the animal hunt again on this device */
+const toolWords = (sure = '') => {
+  for (const [id, a, b] of [
+    [
+      'kclear',
+      L('Delete all wishes', '删除全部心愿'),
+      L(
+        `Delete all ${wall.list.length + wall.queue.length}? Tap again`,
+        `删除全部 ${wall.list.length + wall.queue.length} 个？再点一次`,
+      ),
+    ],
+    ['kreset', L('Reset the animals here', '重置这里的生肖'), L('Sure? Tap again', '确定？再点一次')],
+  ]) {
+    const e = $(id)
+    e.dataset.sure = sure === id ? 1 : ''
+    e.textContent = sure === id ? b : a
+  }
+}
+$('kclear').onclick = async (e) => {
+  const b = e.currentTarget
+  if (!b.dataset.sure) {
+    $('kmsg').textContent = L(
+      'You can\u2019t undo this. Save a copy first if you want one.',
+      '删除后不能恢复，需要的话先存一份副本。',
+    )
+    return toolWords('kclear')
+  }
+  b.disabled = true
+  let ok = false
+  try {
+    ok = (await post({ do: 'clear', keeper: wall.key })).ok
+  } catch {}
+  b.disabled = false
+  if (ok) {
+    wall.mine = []
+    wall.codes = {}
+    mem.set('cny-mine', [])
+    mem.set('river-mine', {})
+    wall.v = ''
+    await wall.load()
+  } else toolWords()
+  $('kmsg').textContent = ok
+    ? L('Done. Only the first wish is left.', '好了，只剩下最初的心愿。')
+    : L('That didn\u2019t work. Try again.', '没有成功，再试一次。')
+}
+$('kreset').onclick = (e) => {
+  if (!e.currentTarget.dataset.sure) return toolWords('kreset')
+  mem.set('river-found', [])
+  location.reload()
+}
+$('kcopy').onclick = () => {
+  const t = (x) =>
+      '"' +
+      String(x)
+        .replace(/^[=+@-]/, "'$&")
+        .replace(/"/g, '""') +
+      '"',
+    a = el('a')
+  a.href = URL.createObjectURL(
+    new Blob(
+      [
+        '\ufeff' +
+          [
+            ['Wish', 'Name', 'When'],
+            ...[...wall.queue, ...wall.list].map((w) => [w.text, w.name, new Date(w.at).toLocaleString('en-MY')]),
+          ]
+            .map((r) => r.map(t).join(','))
+            .join('\r\n'),
+      ],
+      { type: 'text/csv' },
+    ),
+  )
+  a.download = 'wishes.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+}
+$('kout').onclick = () => {
+  try {
+    sessionStorage.removeItem('cny-keeper')
+  } catch {}
+  location.replace(location.pathname + location.search)
+}
 const row = (w, acts) => {
   const li = el('li'),
     b = el('button', 'go'),
@@ -229,6 +311,8 @@ function drawWall() {
       : !shown.length
         ? L('No name or wish matches that.', '找不到这个名字或心愿。')
         : ''
+  $('ktools').hidden = !wall.key
+  toolWords()
   $('queue').hidden = !wall.key || (!wall.check && !wall.queue.length)
   $('qh').textContent = wall.queue.length
     ? L('Waiting for you: ', '等你审核：') + wall.queue.length
@@ -347,7 +431,10 @@ function notes() {
           'Your wish and name are checked first, then everyone with this link can see them.',
           '心愿和名字审核后，有这个链接的人都看得到。',
         )
-      : L('Everyone with this link can see your wish and name.', '有这个链接的人，都看得到你的心愿和名字。')
+      : L(
+          'Public: everyone with this link can see your wish and name.',
+          '公开：有这个链接的人，都看得到你的心愿和名字。',
+        )
 }
 notes()
 /* the text box is only as tall as its text, so it always sits in the middle of the packet */

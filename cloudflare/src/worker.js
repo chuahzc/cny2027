@@ -108,7 +108,7 @@ export class Tree extends DurableObject {
       if (this.meta('secret')) return
       this.setMeta('secret', random(32))
       this.setMeta('rev', 0)
-      for (const w of settings.firstWishes) this.sql.exec("INSERT INTO wishes (text, name, at, token, shown, design) VALUES (?, ?, ?, '', 1, ?)", w.wish, w.name, Date.now(), w.design ?? -1)
+      this.plant()
     })
     this.count()
   }
@@ -121,6 +121,10 @@ export class Tree extends DurableObject {
   }
   rows(shown, most = SHOW) {
     return this.sql.exec('SELECT id, text, name, at, design FROM wishes WHERE shown = ? ORDER BY id DESC LIMIT ?', shown, most).toArray()
+  }
+  // Hang the wishes from settings.js: on the first day, and after the keeper clears the tree.
+  plant() {
+    for (const w of settings.firstWishes) this.sql.exec("INSERT INTO wishes (text, name, at, token, shown, design) VALUES (?, ?, ?, '', 1, ?)", w.wish, w.name, Date.now(), w.design ?? -1)
   }
   // Kept in memory, so a visitor who is only checking for news doesn't read the database.
   count() {
@@ -194,6 +198,15 @@ export class Tree extends DurableObject {
     if (input.do === 'keeper') return right ? reply({ ok: true }) : no('Wrong password.', 403)
 
     if (input.do === 'queue') return right ? reply({ waiting: this.rows(0), wishes: this.rows(1, 5000), total: this.total }) : no('Not allowed.', 403)
+
+    if (input.do === 'clear') {
+      if (!right) return no('Only the keeper can do that.', 403)
+      this.sql.exec('DELETE FROM wishes')
+      this.plant()
+      this.changed()
+      this.count()
+      return reply({ ok: true })
+    }
 
     if (input.do === 'add') {
       const text = clean(input.text)

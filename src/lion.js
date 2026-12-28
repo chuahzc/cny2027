@@ -804,9 +804,6 @@ function tipWords() {
     flat = !!world?.flat
   $('tcount').textContent = L(`You have found ${found.size} of 12.`, `已找到 ${found.size}/12。`)
   $('thint').hidden = all
-  $('treset').hidden = !found.size
-  $('treset').dataset.sure = ''
-  $('treset').textContent = L('Start again', '重新开始')
   $('tnianb').hidden = !all || flat || !world
   $('tnian').textContent = flat
     ? L('You need the 3D tree for this one.', '这个要在 3D 版才看得到。')
@@ -822,17 +819,6 @@ $('tclose').onclick = () => $('tips').close()
 $('tlion').onclick = () => {
   $('tips').close()
   lion.play()
-}
-/* forget the animals found on this device, for the next person or the next demo. Wishes are not touched */
-$('treset').onclick = (e) => {
-  const b = e.currentTarget
-  if (!b.dataset.sure) {
-    b.dataset.sure = 1
-    b.textContent = L('Sure? Tap again', '确定？再点一次')
-    return
-  }
-  mem.set('river-found', [])
-  location.reload()
 }
 $('tnianb').onclick = () => {
   $('tips').close()
