@@ -2132,11 +2132,6 @@ async function build() {
     goal.p.set(p.x + 0.35, p.y - 0.75, p.z + mix(4.5, 3.7, k))
     goal.l.set(p.x + 0.02, p.y - 0.5, p.z)
   }
-  const label = (w) => {
-    slip.children[0].textContent = w.text
-    slip.children[1].textContent = w.name || ''
-    slip.children[1].hidden = !w.name
-  }
   const bundle = (cell) => {
     const g = new T.Group(),
       o = new T.Group()
@@ -2159,8 +2154,6 @@ async function build() {
     leave()
     treeView()
     jump()
-    label(w)
-    slip.classList.add('on')
     document.body.classList.add('throwing', 'holding')
     seq = { w, cb, phase: 'hold', t: 0, m: bundle(designOf(w)), drag: null, from: V(0, 0, 0), to: V(0, 0, 0) }
   }
@@ -2168,7 +2161,6 @@ async function build() {
     if (!seq) return
     if (seq.phase !== 'done') scene.remove(seq.m)
     seq = null
-    slip.classList.remove('on')
     document.body.classList.remove('throwing', 'holding')
   }
   /* vx, vy: screen heights a second, up is positive. The flick points at a spot, and the packet catches the nearest free twig */
@@ -2224,10 +2216,9 @@ async function build() {
     let f = hung.find((q) => q.w.id === id)
     if (!f) f = hang(w, freeHook(), false)
     focus = f
-    label(f.w)
     hookView(f.h)
     jump()
-    slip.classList.add('on')
+    openNote(f.w, still ? 0 : 650)
     document.body.classList.add('reading')
     f.kick = 0.35
     f.age = 0
@@ -2235,7 +2226,7 @@ async function build() {
   function blur() {
     if (!focus) return
     focus = null
-    slip.classList.remove('on')
+    note.hide()
     document.body.classList.remove('reading')
   }
   function see(i) {
@@ -2279,14 +2270,7 @@ async function build() {
         if (!first) burst(hangP[f.h].k.at, 14)
       }
   }
-  const slip = $('slip'),
-    ease = (t) => t * t * (3 - 2 * t)
-  function pin(o, up) {
-    P.copy(o)
-    P.y += up
-    P.project(cam)
-    slip.style.transform = `translate(${clamp(((P.x + 1) / 2) * W, 90, W - 90)}px,${Math.max(slip.offsetHeight + 8, ((1 - P.y) / 2) * H)}px) translate(-50%,-100%)`
-  }
+  const ease = (t) => t * t * (3 - 2 * t)
 
   /* pointer */
   let busy = 0
@@ -2565,7 +2549,6 @@ async function build() {
           Math.sin(s.t * 0.9) * 0.22,
           Math.sin(s.t * 1.3) * 0.05,
         )
-        pin(m.position, 0.5)
       } else if (s.phase === 'fly') {
         const k = clamp(s.t / s.dur, 0, 1),
           e = 1 - Math.pow(1 - k, 1.6)
@@ -2573,7 +2556,6 @@ async function build() {
         m.position.y += Math.sin(k * Math.PI) * mix(0.85, 0.5, wideK())
         m.userData.o.position.y = mix(0.46, 0, k)
         m.rotation.set(-TAU * ease(k), 0, -s.side * Math.sin(k * Math.PI) * 0.8)
-        slip.classList.toggle('on', k < 0.12)
         if (k >= 1) {
           scene.remove(m)
           s.f = hang(s.w, s.h, true)
@@ -2592,7 +2574,7 @@ async function build() {
                       'It caught! Everyone else will see it once it\u2019s been checked.',
                       '挂上了！审核后，大家就看得到。',
                     )
-                  : word('It caught! Your wish is on the tree.', '挂上了！你的心愿在树上了。'),
+                  : word('It caught! Tap your red packet to see inside.', '挂上了！点一下你的红包，打开看看。'),
                 s.w.wait ? 4600 : 3200,
               )
             else {
@@ -2601,12 +2583,8 @@ async function build() {
             }
           })
         }
-      } else {
-        pin(hangP[s.f.h].k.at, 0.1)
-        if (s.t > 0.9 && s.t < 4.6) slip.classList.add('on')
-        if (s.t > 4.6) drop()
-      }
-    } else if (focus) pin(hangP[focus.h].k.at, 0.1)
+      } else if (s.t > 4.6) drop()
+    }
     const fk = seq?.phase === 'fly' ? 0.35 + smooth(seq.t / seq.dur, 0.35, 1) * 0.65 : 1,
       gk = 1 - Math.exp(-dt * 2.3 * fk)
     near.p.lerp(goal.p, gk)

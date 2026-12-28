@@ -613,3 +613,92 @@ const oldDesign = (w) => {
   return (h >>> 0) % 8
 }
 const designOf = (w) => (w.design >= 0 && w.design < PACKETS.length ? w.design : oldDesign(w))
+/* a festive money note, red on warm gold. It is nobody's real money. glass: only its outline, so the packet shows through while someone writes */
+function drawBill(c, w, h, i, glass) {
+  const ink = glass ? PACKETS[i].ink : '#a5201a',
+    O = Math.PI * 2,
+    u = Math.min(w / 340, h / 200),
+    g = c.createLinearGradient(0, 0, w, h)
+  g.addColorStop(0, '#fff6dc')
+  g.addColorStop(0.5, '#ffeab8')
+  g.addColorStop(1, '#ffdc92')
+  if (glass) c.globalAlpha = 0.1
+  c.fillStyle = glass ? ink : g
+  c.fillRect(0, 0, w, h)
+  c.globalAlpha = 1
+  const rose = (x, y, R, n, a, lw = 0.8) => {
+    c.globalAlpha = a
+    c.strokeStyle = ink
+    c.lineWidth = lw * u
+    for (let k = 0; k < 3; k++) {
+      c.beginPath()
+      for (let t = 0; t <= 360; t += 2) {
+        const q = (t / 360) * O,
+          r = R * (0.72 + 0.28 * Math.sin(q * n + (k * O) / 3))
+        c.lineTo(x + Math.cos(q) * r, y + Math.sin(q) * r)
+      }
+      c.stroke()
+    }
+    c.globalAlpha = 1
+  }
+  if (!glass) for (let k = 1; k < 7; k++) rose(w / 2, h / 2, h * 0.09 * k, 8 + k, 0.13)
+  /* woven border */
+  c.strokeStyle = ink
+  c.lineWidth = 2.2 * u
+  c.strokeRect(7 * u, 7 * u, w - 14 * u, h - 14 * u)
+  c.lineWidth = 1 * u
+  c.strokeRect(19 * u, 19 * u, w - 38 * u, h - 38 * u)
+  c.lineWidth = 1.1 * u
+  const wave = (x, y, len, up) => {
+    const n = Math.round(len / (15 * u)),
+      s = len / n
+    for (const p of [0, Math.PI]) {
+      c.beginPath()
+      for (let q = 0; q <= len; q += 1.5 * u) {
+        const d = Math.sin(((q / s) * O) / 1 + p) * 4.2 * u
+        c.lineTo(up ? x + d : x + q, up ? y + q : y + d)
+      }
+      c.stroke()
+    }
+  }
+  wave(13 * u, 13 * u, w - 26 * u)
+  wave(13 * u, h - 13 * u, w - 26 * u)
+  wave(13 * u, 13 * u, h - 26 * u, true)
+  wave(w - 13 * u, 13 * u, h - 26 * u, true)
+  /* corners: 88 for luck, the sign on the packet, and the goat */
+  const R = 17 * u,
+    spot = (x, y, t, f) => {
+      c.fillStyle = glass ? PACKETS[i].a : '#ffefc4'
+      c.beginPath()
+      c.arc(x, y, R + 3 * u, 0, O)
+      c.fill()
+      c.fillStyle = glass ? PACKETS[i].b : ink
+      c.beginPath()
+      c.arc(x, y, R, 0, O)
+      c.fill()
+      c.strokeStyle = glass ? ink : '#ffe2a0'
+      c.lineWidth = 1.1 * u
+      c.beginPath()
+      c.arc(x, y, R - 3 * u, 0, O)
+      c.stroke()
+      c.fillStyle = glass ? ink : '#ffe9b4'
+      c.font = f
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(t, x, y + 1 * u)
+    },
+    han = `${20 * u}px "Ma Shan Zheng","Kaiti SC",serif`,
+    num = `700 ${16 * u}px Alegreya,serif`,
+    m = 25 * u
+  spot(m, m, '88', num)
+  spot(w - m, h - m, '88', num)
+  spot(w - m, m, PACKETS[i].c, han)
+  spot(m, h - m, '羊', han)
+  if (!glass) {
+    c.fillStyle = ink
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.font = lang === 'zh' ? `${19 * u}px "Ma Shan Zheng","Kaiti SC",serif` : `700 ${14.5 * u}px Alegreya,serif`
+    c.fillText(L('Happy Year of the Goat 2027', '恭喜发财 羊年大吉'), w / 2, 34 * u)
+  }
+}

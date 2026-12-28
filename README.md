@@ -24,7 +24,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 - **12 zodiac animals** hiding by the river and in the tree, with hints if you're stuck
 - **A hidden fight** with the Nian monster 年兽
 - **A 2027 forecast** for each sign, with good months, careful months and notes by birth year (for fun only)
-- **Greeting links.** Type a friend's name, and they open a red packet with their name on it
+- **Greeting links.** Write a friend's name and your own message. They get a private red packet that opens, and it stays on their own tree
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水
 - Works on phones, upright and sideways. If a phone can't run 3D, it shows a picture version, so everyone can still hang a wish
 
@@ -91,7 +91,9 @@ People can also remove their own wish, from the same phone or computer they sent
 
 ### Send personal greetings
 
-Press the small red packet button at the top right, type their name and yours, and copy the link. Whoever opens it sees a red packet with their name on it first, then the tree. The names are only inside the link. They're never sent to the server or saved.
+Press the small red packet button at the top right, type their name, yours and your message, and copy the link. They see a red packet with their name on it, and your message is on the note inside. The names and the message are only inside the link. They're never sent to the server.
+
+Once opened, the red packet hangs on that person's own tree, in that browser only, so they can open it again. Nobody else sees it there. Anyone who has the link can open it, so send it only to them.
 
 ### Change the picture people see on WhatsApp
 
@@ -148,7 +150,7 @@ cd cloudflare && npm install && npm run try   # try it on your own computer
 | Red packet designs | `src/packets.js` |
 | Forecast in English and in Chinese | `src/signs.js`, `src/detail.js`, `src/zh.js` |
 | The picture version for phones without 3D | `src/flat.js` |
-| Sound and music, all made in the browser | `src/sfx.js` |
+| Sound and music | `src/sfx.js`, and `cloudflare/public/bang.mp3` for the fireworks and firecrackers |
 | Greeting links | `src/greet.js` |
 | Saving, checking and removing wishes | `src/wall.js`, `cloudflare/src/worker.js` |
 
@@ -168,7 +170,7 @@ The forecast, the goats and the countdown are for 2027. For another year you'd n
 
 - **高桩舞狮**：狮子每隔几秒探头出来，快手点它，就能看大马高桩舞狮、点鞭炮，發啊！
 - **十二生肖**躲在河边和树上，全部找到后，再点一点三只羊，就能打年兽
-- 2027 生肖运程（好玩而已）、十六款红包、烟花、音乐，还可以给朋友送写着名字的红包
+- 2027 生肖运程（好玩而已）、十六款红包、烟花、音乐，还可以给朋友送私人红包，写上名字和你想说的话，只挂在对方自己的树上
 
 **[打开看看](https://cny2027.chuahzc.workers.dev/?lang=zh)**
 

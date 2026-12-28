@@ -47,11 +47,13 @@ const sfx = (() => {
       cap.connect(vol)
       vol.connect(ac.destination)
       g.vol = vol.gain
+      g.dry = cap
       return g
     }
     out = part(LOUD.rest)
     tuneOut = part(LOUD.music)
     skyOut = part(LOUD.fireworks)
+    load()
     return true
   }
   function string(m) {
@@ -191,7 +193,88 @@ const sfx = (() => {
     raw = [],
     shells = []
   const draw = (k) => raw[k] || (raw[k] = shell(RATE, [22, 60, 14, 210][k]))
-  ;[0, 1, 2, 3].forEach((k) => setTimeout(draw, 2500 + k * 450, k))
+  /* Real fireworks and firecrackers, all in one small file. If it can't load, the drawn ones above are used instead */
+  const CUT = {
+    f0: [0.12, 2],
+    f1: [2.24, 2.2],
+    f2: [4.56, 2.5],
+    f3: [7.18, 2.6],
+    f4: [9.9, 1.8],
+    string: [11.82, 3.6],
+    c0: [15.54, 0.42],
+    c1: [16.08, 0.42],
+    c2: [16.62, 0.42],
+    c3: [17.16, 0.42],
+  }
+  let real = null,
+    shift = 0,
+    file = null
+  const getFile = () =>
+    file ||
+    (file = fetch('bang.mp3?1')
+      .then((r) => {
+        if (!r.ok) throw 0
+        return r.arrayBuffer()
+      })
+      .catch(() => {
+        ;[0, 1, 2, 3].forEach((k) => setTimeout(draw, k * 450, k))
+        return null
+      }))
+  setTimeout(getFile, 2500)
+  const load = () =>
+    getFile()
+      .then(
+        (b) =>
+          b &&
+          ac.decodeAudioData(
+            b.slice(0),
+            (d) => {
+              /* some browsers add a little silence in front */ const x = d.getChannelData(0)
+              let i = 0
+              while (i < x.length && Math.abs(x[i]) < 0.12) i++
+              shift = Math.max(0, Math.min(0.12, i / d.sampleRate - CUT.f0[0]))
+              real = d
+            },
+            () => {},
+          ),
+      )
+      .catch(() => {})
+  function cut(k, t, v, to, speed = 1) {
+    const s = ac.createBufferSource(),
+      g = ac.createGain(),
+      [at, len] = CUT[k]
+    s.buffer = real
+    s.playbackRate.value = speed
+    g.gain.value = v
+    s.connect(g)
+    g.connect(to.dry)
+    s.start(t, at + shift - 0.004, len)
+    return [s, g]
+  }
+  /* the string keeps crackling for as long as crackers keep going off, then dies away at once */
+  let str = null
+  function crackle(t, v) {
+    if (!str || t > str.end) {
+      const [at, len] = CUT.string,
+        s = ac.createBufferSource(),
+        g = ac.createGain()
+      s.buffer = real
+      s.loop = true
+      s.loopStart = at + shift
+      s.loopEnd = at + shift + len - 0.05
+      s.connect(g)
+      g.connect(skyOut.dry)
+      s.start(t, at + shift)
+      str = { s, g }
+    }
+    str.end = t + 0.5
+    const p = str.g.gain
+    p.cancelScheduledValues(t)
+    p.setValueAtTime(0.62, t)
+    p.setTargetAtTime(0, t + 0.16, 0.035)
+    str.s.stop(t + 0.6)
+    if (Math.random() < 0.3) cut('c' + ((Math.random() * 4) | 0), t, v * 0.55, skyOut, 0.9 + Math.random() * 0.4)
+  }
   function pick(k) {
     if (!shells[k]) {
       const [l, r] = draw(k),
@@ -203,6 +286,16 @@ const sfx = (() => {
     return shells[k]
   }
   function burstAt(t, v, gold, to = out) {
+    if (real) {
+      cut(
+        gold ? 'f3' : ['f0', 'f1', 'f2', 'f4'][(Math.random() * 4) | 0],
+        t,
+        v * (to === out ? 0.5 : 0.9),
+        to,
+        0.88 + Math.random() * 0.26,
+      )
+      return
+    }
     const s = ac.createBufferSource(),
       g = ac.createGain()
     s.buffer = pick(gold ? 3 : raw[1] && raw[2] ? Math.floor(Math.random() * 3) : 0)
@@ -350,8 +443,8 @@ const sfx = (() => {
       })
     }),
     rise: live((t, v = 0.4) => {
-      tone(t, 420, 1500, 0.85, v * 0.07)
-      noise(t, 0.9, 1400, v * 0.09, 'bandpass', 3, 3600)
+      noise(t, 0.11, 420, v * 0.42)
+      noise(t, 0.9, 1400, v * 0.1, 'bandpass', 2, 3600)
     }),
     pop: live((t, v = 0.4, gold) => burstAt(t, v, gold, skyOut)),
     boom: live((t) => {
@@ -486,6 +579,7 @@ const sfx = (() => {
       for (const f of [2630, 3410, 4870]) tone(t, f, f * 0.985, 0.3, 0.013 * v, 'square')
     }),
     cracker: live((t, v = 1) => {
+      if (real) return crackle(t, v)
       t += Math.random() * 0.03
       noise(t, 0.03, 2600 + Math.random() * 3000, 0.62 * v, 'highpass')
       noise(t, 0.085, 1500 + Math.random() * 900, 0.55 * v, 'bandpass', 0.8, 420)

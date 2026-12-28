@@ -1,4 +1,4 @@
-/* ---------- personal greetings: the two names travel after the # of the link, so they never reach the server ---------- */
+/* ---------- personal greetings: the names and the message travel after the # of the link, so they never reach the server. Once opened, the red packet stays on that person's own tree ---------- */
 const plain = (s, n = 24) =>
   (s || '')
     .replace(/[\p{Cc}\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu, ' ')
@@ -6,41 +6,61 @@ const plain = (s, n = 24) =>
     .trim()
     .slice(0, n)
     .trim()
-/* a sideways card has no room for the goat */
-const cardDraw = () => {
-  const v = $('hcan'),
-    b = $('hcard').getBoundingClientRect(),
-    k = 2
-  v.width = b.width * k
-  v.height = b.height * k
-  drawPacket(v.getContext('2d'), v.width, v.height, b.width > b.height * 0.9 ? 0 : 3, true, 28)
-}
 let cardFor = null,
   cheer = false,
-  trying = false
-function cardText() {
-  if (!cardFor) return
-  $('hto').textContent = L('For ' + cardFor.to, cardFor.to)
-  $('hmsg').textContent = L('Happy Year of the Goat', '新春快乐 羊年大吉')
-  $('hfrom').textContent = cardFor.from ? L('From ' + cardFor.from, cardFor.from + ' 敬贺') : ''
+  trying = false,
+  fresh = false
+const hasLink = (s) => /https?:|www\.|[a-z0-9-]\.(com|net|org|xyz|app|shop|biz)\b|[a-z0-9-]\.[a-z]{2,6}\//i.test(s)
+const cardBox = packetBox($('hcard'))
+let opened = false
+const cardWord = () => {
+  $('hbtn').textContent = !opened
+    ? L('Open it', '打开')
+    : fresh
+      ? L('Hang it on my tree', '挂在我的树上')
+      : L('Done', '完成')
 }
-function openCard(to, from) {
+function openCard(to, from, msg, again) {
   to = plain(to)
   from = plain(from)
+  msg = plain(msg, 120)
+  if (hasLink(msg)) msg = ''
   if (!to || badWish(to, from || '-')) return false
-  cardFor = { to, from }
-  cardText()
+  cardFor = { to, from, msg }
   for (const d of document.querySelectorAll('dialog[open]')) d.close()
+  opened = !!again
+  $('hello').setAttribute('aria-label', L('A red packet for ' + to, '给' + to + '的红包'))
   $('hello').showModal()
-  cardDraw()
-  document.fonts?.ready?.then(cardDraw)
+  cardWord()
+  const o = {
+    design: 3,
+    to,
+    from,
+    text: msg || L('Happy Year of the Goat', '新春快乐 羊年大吉'),
+    name: from,
+    open: opened,
+  }
+  cardBox.show(o)
+  document.fonts?.ready?.then(() => {
+    if (!opened) cardBox.again()
+  })
   return true
+}
+/* keep it for them, on this device only */
+function keepCard() {
+  const { to, from, msg } = cardFor,
+    had = wall.cards.find((c) => c.to === to && c.from === from && c.msg === msg)
+  if (had) return
+  fresh = true
+  wall.cards = [{ id: 'c' + Date.now(), to, from, msg, at: Date.now() }, ...wall.cards].slice(0, 20)
+  mem.set('cny-cards', wall.cards)
+  wall.mix()
 }
 function readCard() {
   const h = location.hash
   if (!/^#to=/.test(h)) return
   const q = new URLSearchParams(h.slice(1))
-  openCard(q.get('to'), q.get('from'))
+  if (openCard(q.get('to'), q.get('from'), q.get('msg'))) keepCard()
 }
 /* fireworks when the card opens. If the scene is still loading, they wait for it */
 const celebrate = () => {
@@ -53,15 +73,33 @@ const celebrate = () => {
 }
 $('hform').onsubmit = (e) => {
   e.preventDefault()
-  $('hello').close()
+  if (opened) return $('hello').close()
+  opened = true
+  cardBox.open()
+  cardWord()
 }
 $('hello').addEventListener('close', () => {
   cardFor = null
+  cardBox.hide()
   if (/^#to=/.test(location.hash))
     try {
       history.replaceState(null, '', location.pathname + location.search)
     } catch {}
   celebrate()
+  if (fresh) {
+    fresh = false
+    setTimeout(
+      () =>
+        say(
+          L(
+            'It\u2019s on your tree now. Only you can see it. Tap it to open it again.',
+            '已经挂在你的树上了，只有你看得到。点一下就能再打开。',
+          ),
+          6500,
+        ),
+      still ? 0 : 1800,
+    )
+  }
   if (trying) {
     trying = false
     $('greet').showModal()
@@ -71,28 +109,39 @@ addEventListener('hashchange', readCard)
 
 /* making one */
 const canLink = self === top && /^http/.test(location.protocol)
-const cardLink = () =>
-  location.origin +
-  location.pathname +
-  (lang === 'zh' ? '?lang=zh' : '') +
-  '#to=' +
-  encodeURIComponent(plain($('gto').value)).replace(/%20/g, '+') +
-  (plain($('gfrom').value) ? '&from=' + encodeURIComponent(plain($('gfrom').value)).replace(/%20/g, '+') : '')
+const part = (s) =>
+  encodeURIComponent(s)
+    .replace(/[!'()*.~]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, '+')
+const cardLink = () => {
+  const v = (k, id, n) => {
+    const t = plain($(id).value, n)
+    return t ? `&${k}=` + part(t) : ''
+  }
+  return (
+    location.origin +
+    location.pathname +
+    (lang === 'zh' ? '?lang=zh' : '') +
+    '#' +
+    (v('to', 'gto') + v('msg', 'gmsg', 120) + v('from', 'gfrom')).slice(1)
+  )
+}
 const cardOk = () => {
   const to = plain($('gto').value),
     from = plain($('gfrom').value),
-    bad = !to ? L('Write their name first.', '先写对方的名字。') : badWish(to, from || '-')
-  $('gerr').textContent = bad
-  if (bad) ask('gto', true)
+    bad = !to ? L('Write their name first.', '先写对方的名字。') : badWish(to, from || '-'),
+    link = !bad && hasLink(plain($('gmsg').value, 120)) ? L('Leave out links.', '请不要放链接。') : ''
+  $('gerr').textContent = bad || link
+  if (bad || link) ask(bad ? 'gto' : 'gmsg', true)
   else if (from) mem.set('river-name', from)
-  return !bad
+  return !bad && !link
 }
 function greetWords() {
   $('gcopy').textContent = L('Copy link', '复制链接')
   $('gnote').textContent = canLink
     ? L(
-        'Send each person their own link. The names are only in the link and aren\u2019t saved. It opens in the language you\u2019re using now.',
-        '每个人发一条自己的链接。名字只在链接里，不会存下来。对方打开时，会用你现在选的语言。',
+        'Private: only someone with the link can open it, and nothing is saved online. Once opened, it hangs on their own tree, so they can read it again on that device.',
+        '私人红包：有链接的人才打得开，内容不会存到网上。打开后会挂在对方自己的树上，在同一台设备随时可以再看。',
       )
     : L(
         'This is the preview, so you can only look at the card. On your own site you can copy the link too.',
@@ -120,7 +169,7 @@ $('greet').oninput = () => {
 }
 $('gclose').onclick = () => $('greet').close()
 $('gsee').onclick = () => {
-  if (cardOk()) trying = openCard($('gto').value, $('gfrom').value)
+  if (cardOk()) trying = openCard($('gto').value, $('gfrom').value, $('gmsg').value)
 }
 $('gform').onsubmit = async (e) => {
   e.preventDefault()

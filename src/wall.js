@@ -34,7 +34,9 @@ const badWish = (text, name) => {
           : ''
 }
 /* mine: wishes sent from this device that are still waiting to be checked. Only this device shows them */
+/* cards: red packets that someone sent to this person by link. They hang on this device's tree only, and are never sent anywhere */
 const wall = {
+  cards: mem.get('cny-cards', []),
   list: [],
   shown: [],
   queue: [],
@@ -47,9 +49,18 @@ const wall = {
     wall.mine = wall.mine.filter((w) => !have.has(w.id))
     if (wall.mine.length !== was) mem.set('cny-mine', wall.mine)
     wall.list = [
-      ...wall.mine.map((w) => wall.list.find((x) => x.id === w.id) || { ...w, wait: true }),
-      ...wall.shown,
-    ].sort((a, b) => b.at - a.at)
+      ...wall.cards.map((c) => ({
+        id: c.id,
+        text: c.msg || L('Happy Year of the Goat', '新春快乐 羊年大吉'),
+        name: c.from,
+        at: c.at,
+        design: 3,
+        card: c,
+      })),
+      ...[...wall.mine.map((w) => wall.list.find((x) => x.id === w.id) || { ...w, wait: true }), ...wall.shown].sort(
+        (a, b) => b.at - a.at,
+      ),
+    ]
     drawWall()
     world?.sync(wall.list)
   },
@@ -184,8 +195,8 @@ const toolWords = (sure = '') => {
       'kclear',
       L('Delete all wishes', '删除全部心愿'),
       L(
-        `Delete all ${wall.list.length + wall.queue.length}? Tap again`,
-        `删除全部 ${wall.list.length + wall.queue.length} 个？再点一次`,
+        `Delete all ${wall.list.length - wall.cards.length + wall.queue.length}? Tap again`,
+        `删除全部 ${wall.list.length - wall.cards.length + wall.queue.length} 个？再点一次`,
       ),
     ],
     ['kreset', L('Reset the animals here', '重置这里的生肖'), L('Sure? Tap again', '确定？再点一次')],
@@ -241,7 +252,11 @@ $('kcopy').onclick = () => {
         '\ufeff' +
           [
             ['Wish', 'Name', 'When'],
-            ...[...wall.queue, ...wall.list].map((w) => [w.text, w.name, new Date(w.at).toLocaleString('en-MY')]),
+            ...[...wall.queue, ...wall.list.filter((w) => !w.card)].map((w) => [
+              w.text,
+              w.name,
+              new Date(w.at).toLocaleString('en-MY'),
+            ]),
           ]
             .map((r) => r.map(t).join(','))
             .join('\r\n'),
@@ -271,13 +286,16 @@ const row = (w, acts) => {
     el(
       'small',
       '',
-      (w.name || L('Someone', '有心人')) +
-        L(', ', '，') +
-        (w.wait ? L('waiting to be checked', '等待审核') : ago(w.at)),
+      w.card
+        ? (w.name ? L('From ' + w.name + '. ', w.name + ' 送你的。') : '') + L('Only you can see this', '只有你看得到')
+        : (w.name || L('Someone', '有心人')) +
+            L(', ', '，') +
+            (w.wait ? L('waiting to be checked', '等待审核') : ago(w.at)),
     ),
   )
   b.append(i, d)
   li.append(b)
+  if (w.card) li.className = 'card'
   for (const [t, k, c] of acts) {
     const r = el('button', 'rm ' + (c || ''), t)
     r.dataset.act = k
@@ -289,7 +307,7 @@ const row = (w, acts) => {
 }
 function drawWall() {
   const waiting = wall.mine.length,
-    n = hosted ? (wall.total || wall.shown.length) + (wall.key ? 0 : waiting) : wall.list.length,
+    n = hosted ? (wall.total || wall.shown.length) + (wall.key ? 0 : waiting) : wall.list.length - wall.cards.length,
     q = $('wfind').value.trim().toLowerCase()
   $('read1').textContent = L(
     n === 1 ? 'Read 1 wish' : n ? `Read ${n} wishes` : 'Read the wishes',
@@ -330,11 +348,13 @@ function drawWall() {
     ...shown.map((w) =>
       row(
         w,
-        wall.key
-          ? [[L('Delete', '删除'), 'remove']]
-          : wall.codes[w.id] || String(w.id)[0] === 'l'
-            ? [[L('Remove', '移除'), 'remove']]
-            : [],
+        w.card
+          ? [[L('Remove', '移除'), 'drop']]
+          : wall.key
+            ? [[L('Delete', '删除'), 'remove']]
+            : wall.codes[w.id] || String(w.id)[0] === 'l'
+              ? [[L('Remove', '移除'), 'remove']]
+              : [],
       ),
     ),
   )
@@ -368,10 +388,15 @@ const listTap = async (e) => {
   const r = e.target.closest('[data-act]'),
     b = e.target.closest('[data-id]')
   if (r) {
-    if (r.dataset.act === 'remove' && !r.dataset.sure) {
+    if (r.dataset.act !== 'approve' && !r.dataset.sure) {
       r.dataset.sure = 1
       r.textContent = L('Sure?', '确定？')
       return
+    }
+    if (r.dataset.act === 'drop') {
+      wall.cards = wall.cards.filter((c) => c.id !== r.dataset.for)
+      mem.set('cny-cards', wall.cards)
+      return wall.mix()
     }
     r.disabled = true
     if (!(await wall.keep(r.dataset.act, [hosted ? +r.dataset.for : r.dataset.for]))) {
@@ -395,11 +420,14 @@ function openWish(id) {
   const w = l[at] || wall.list.find((w) => w.id === id)
   if (!w) return
   $('wall').close()
+  if (w.card) return openCard(w.card.to, w.card.from, w.card.msg, true)
   if (world) world.look(id, w)
   else say(w.text + (w.name ? ' ' + w.name : ''))
 }
 const stepWish = (d) => {
-  const l = shown.length ? shown : wall.list
+  const now = (shown.length ? shown : wall.list)[at]?.id,
+    l = (shown.length ? shown : wall.list).filter((w) => !w.card)
+  at = l.findIndex((w) => w.id === now)
   if (l.length) {
     at = (at + d + l.length) % l.length
     openWish(l[at].id)
@@ -440,17 +468,40 @@ notes()
 /* the text box is only as tall as its text, so it always sits in the middle of the packet */
 const fitWish = () => {
   const t = $('wtext')
-  for (const s of [22, 19, 16, 14]) {
+  const room = t.parentNode.clientHeight * 0.62
+  for (const s of [24, 21, 19, 17, 15, 13.5]) {
     t.style.fontSize = s + 'px'
     t.style.height = '0'
     const h = t.scrollHeight
     t.style.height = h + 'px'
-    if (h <= 132) break
+    if (h <= room) break
   }
+  /* the ideas step aside once they have words of their own */ const own =
+    t.value.trim() && ![...$('ideas').children].some((b) => b.textContent === t.value.trim())
+  $('ideas').classList.toggle('off', !!own)
 }
 $('wtext').addEventListener('input', fitWish)
 document.fonts?.addEventListener?.('loadingdone', fitWish)
 document.querySelector('.packet').onclick = () => $('wtext').focus()
+$('ideas').onclick = (e) => {
+  const b = e.target.closest('button')
+  if (b) {
+    $('wtext').value = b.textContent
+    $('wtext').removeAttribute('aria-invalid')
+    $('werr').textContent = ''
+    fitWish()
+  }
+}
+/* no words yet: bring the note back into view and give it a nudge */
+const nudge = () => {
+  const p = document.querySelector('.packet')
+  p.scrollIntoView({ block: 'nearest' })
+  if (!still)
+    p.animate(
+      [0, -7, 7, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+      { duration: 380 },
+    )
+}
 const writeWish = () => {
   $('wish').showModal()
   fitWish()
@@ -478,6 +529,7 @@ $('wform').onsubmit = async (e) => {
     bad = badWish(text, name)
   $('werr').textContent = bad
   if (bad) {
+    if (!text) nudge()
     ask(text && !name ? 'wname' : 'wtext', true)
     return
   }
@@ -508,11 +560,17 @@ function choose(i) {
   picked = i
   mem.set('cny-design', i)
   const v = $('pcan'),
-    k = 2
-  v.width = 212 * k
-  v.height = 246 * k
-  drawPacket(v.getContext('2d'), v.width, v.height, i, true)
-  $('wtap').style.color = $('wtext').style.color = $('wtext').style.caretColor = PACKETS[i].t
+    n = $('ncan'),
+    p = v.parentNode
+  v.width = 680
+  v.height = 540
+  drawPacket(v.getContext('2d'), 680, 540, i, true)
+  n.width = 600
+  n.height = 320
+  const c = n.getContext('2d')
+  c.clearRect(0, 0, 600, 320)
+  drawBill(c, 600, 320, i, true)
+  p.style.color = PACKETS[i].t
   ;[...$('picks').children].forEach((b, j) => {
     b.setAttribute('aria-checked', j === i)
     b.tabIndex = j === i ? 0 : -1
@@ -520,7 +578,12 @@ function choose(i) {
 }
 $('picks').onclick = (e) => {
   const b = e.target.closest('button')
-  if (b) choose([...$('picks').children].indexOf(b))
+  if (!b) return
+  choose([...$('picks').children].indexOf(b))
+  /* people often pick the packet first, so go straight back to the empty note */ if (!$('wtext').value.trim()) {
+    if (touch()) nudge()
+    else if (e.detail) $('wtext').focus()
+  }
 }
 $('picks').onkeydown = (e) => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]

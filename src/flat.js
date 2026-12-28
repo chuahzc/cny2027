@@ -118,7 +118,6 @@ function flatWorld(why) {
   const box = $('hangs'),
     cv = $('spark'),
     c = cv.getContext('2d'),
-    card = $('bigw'),
     TAU = Math.PI * 2,
     rnd = (a, b) => a + Math.random() * (b - a)
   let list = [],
@@ -278,19 +277,11 @@ function flatWorld(why) {
     drop() {},
     look(id, w) {
       me.leave()
-      const i = designOf(w),
-        v = card.firstElementChild
-      v.width = card.offsetWidth * 2
-      v.height = card.offsetHeight * 2
-      drawPacket(v.getContext('2d'), v.width, v.height, i, true)
-      card.style.color = PACKETS[i].t
-      card.children[1].textContent = w.text
-      card.children[2].textContent = w.name || ''
-      card.classList.add('on')
+      openNote(w)
       document.body.classList.add('reading')
     },
     blur() {
-      card.classList.remove('on')
+      note.hide()
       document.body.classList.remove('reading')
     },
     visit(i) {
@@ -332,7 +323,7 @@ function flatWorld(why) {
           say(
             w.wait
               ? L('It caught! Everyone sees it once it\u2019s checked.', '挂住了！审核后大家就看得到。')
-              : L('It caught! Your wish is on the tree.', '挂住了！你的心愿在树上了。'),
+              : L('It caught! Tap your red packet to see inside.', '挂住了！点一下你的红包，打开看看。'),
             4200,
           )
         },
@@ -350,7 +341,7 @@ function flatWorld(why) {
     },
   }
   document.body.classList.remove('throwing', 'holding', 'reading', 'finding', 'epic')
-  $('slip').classList.remove('on')
+  note.hide()
   document.body.classList.add('flat')
   pic.hidden = false
   pic.addEventListener('click', tap)

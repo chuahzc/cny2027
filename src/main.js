@@ -167,6 +167,7 @@ count()
 
 /* @include wall.js */
 
+/* @include note.js */
 /* @include greet.js */
 /* on a touch screen, leave the keyboard down until someone taps a box: point the empty box out instead */
 const touch = () => matchMedia('(pointer:coarse)').matches,
