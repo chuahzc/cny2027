@@ -239,14 +239,15 @@ $('lang').onclick = () => {
   cardText()
   world?.flat && world.sync(wall.list)
   noteWords()
+  label3d()
   $('say').classList.remove('on')
 }
 speak()
 /* The picture shows first. The 3D takes over once it's ready. If it can't run, is too slow, or stops, the picture version carries on by itself, and that device goes straight to it for a week. ?3d=1 tries the 3D again */
 const query = new URLSearchParams(location.search)
 if (query.get('3d') === '1') {
-  mem.set('cny-flat', 0)
-  mem.set('cny-note3d', 0)
+  mem.set('cny-flat2', 0)
+  mem.set('cny-note3d2', 0)
 }
 const isPhone = Math.min(screen.width, screen.height) < 700
 function noteWords() {
@@ -292,7 +293,7 @@ function noteWords() {
 }
 $('ok3d').onclick = () => {
   $('note3d').hidden = true
-  mem.set('cny-note3d', 1)
+  mem.set('cny-note3d2', 1)
 }
 $('how3').onclick = () => {
   if ($('how3d').hidden) {
@@ -303,11 +304,12 @@ $('how3').onclick = () => {
     const u = new URL(location.href)
     u.searchParams.set('3d', '1')
     u.hash = ''
-    location.href = u.href
+    if (u.href === location.href) location.reload()
+    else location.href = u.href
   }
 }
 function tell3d() {
-  if (mem.get('cny-note3d', 0) || query.get('3d') === '0') return
+  if (mem.get('cny-note3d2', 0) || query.get('3d') === '0') return
   noteWords()
   setTimeout(
     () => {
@@ -320,53 +322,123 @@ function goFlat(why, keep) {
   if (world?.flat) return
   const w = world
   world = flatWorld(why)
-  if (keep) mem.set('cny-flat', Date.now())
+  if (keep) {
+    mem.set('cny-flat2', Date.now())
+    mem.set('cny-trying', 0)
+  }
   w?.stop()
+  label3d()
   world.sync(wall.list)
   if (cheer) celebrate()
-  if (why !== LATE) tell3d()
+  if (why !== LATE && why !== CHOSEN) tell3d()
 }
-const LATE = 'the 3D is still loading'
+/* Phones start on the picture version, which works at once, while the 3D loads behind it. If a phone hangs on the 3D, 'trying' is still set on the next visit, so that visit stays on the picture and offers a button */
+const LATE = 'the 3D is still loading',
+  CHOSEN = 'tap See it in 3D'
+let busy3d = false
+function label3d() {
+  $('go3d').disabled = busy3d
+  $('go3d').lastElementChild.textContent = busy3d
+    ? L('Loading 3D\u2026', '正在加载 3D\u2026')
+    : L('See it in 3D', '看 3D 版')
+}
+function load3d() {
+  if (busy3d) return
+  busy3d = true
+  mem.set('cny-trying', 1)
+  label3d()
+  const wait = setTimeout(goFlat, 3000, LATE)
+  const fail = (why) => {
+    busy3d = false
+    mem.set('cny-trying', 0)
+    clearTimeout(wait)
+    $('stage').querySelector('canvas')?.remove()
+    label3d()
+    self.why3d = why
+    if (world?.flat) {
+      world.why = why
+      tell3d()
+    } else goFlat(why)
+  }
+  setTimeout(
+    () =>
+      build()
+        .then((w) => {
+          const swap = () => {
+            if (
+              world?.flat &&
+              (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className))
+            )
+              return setTimeout(swap, 800)
+            const wrong = w.check()
+            if (wrong) {
+              w.stop()
+              return fail(wrong)
+            }
+            clearTimeout(wait)
+            busy3d = false
+            world?.end?.()
+            $('note3d').hidden = true
+            world = self.river = w
+            w.sync(wall.list)
+            $('stage').classList.add('on')
+            if (isPhone && !mem.get('cny-tip2', 0)) {
+              mem.set('cny-tip2', 1)
+              setTimeout(() => {
+                if (!document.querySelector('dialog[open]'))
+                  say(
+                    innerHeight > innerWidth
+                      ? L(
+                          'Turn your phone sideways for the wide view. It\u2019s best on a computer.',
+                          '把手机横着看更宽。用电脑看最精彩。',
+                        )
+                      : L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'),
+                    4500,
+                  )
+              }, 3500)
+            }
+            setTimeout(() => {
+              if (!world.flat) pic.classList.remove('on')
+            }, 1500)
+            if (cheer) celebrate()
+            setTimeout(() => {
+              if (world === w) mem.set('cny-trying', 0)
+            }, 4000)
+            w.gl.domElement.addEventListener('webglcontextlost', () => setTimeout(goFlat, 60, 'the 3D stopped', true))
+            if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
+          }
+          swap()
+        })
+        .catch((e) => {
+          console.warn(e)
+          fail(e?.message || 'no 3D')
+        }),
+    isPhone ? 120 : 0,
+  )
+}
+/* leaving early isn't a hang: a page that has really hung can't run this */
+addEventListener('pagehide', () => {
+  if (busy3d || mem.get('cny-trying', 0)) mem.set('cny-trying', 0)
+})
+$('go3d').onclick = () => {
+  mem.set('cny-flat2', 0)
+  mem.set('cny-note3d2', 0)
+  say(L('Loading the 3D. The page may pause for a few seconds.', '正在加载 3D，画面可能会停几秒。'), 6000)
+  load3d()
+}
 function start(d) {
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
-  if (query.get('3d') === '0' || Date.now() - mem.get('cny-flat', 0) < 6048e5) return goFlat('chosen for this device')
-  const wait = setTimeout(goFlat, 7000, LATE)
-  build()
-    .then((w) => {
-      clearTimeout(wait)
-      const swap = () => {
-        if (world?.flat && (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className)))
-          return setTimeout(swap, 800)
-        world?.end?.()
-        $('note3d').hidden = true
-        world = self.river = w
-        if (isPhone && !mem.get('cny-tip', 0)) {
-          mem.set('cny-tip', 1)
-          setTimeout(() => {
-            if (!document.querySelector('dialog[open]'))
-              say(L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'), 4500)
-          }, 3500)
-        }
-        w.sync(wall.list)
-        $('stage').classList.add('on')
-        setTimeout(() => {
-          if (!world.flat) pic.classList.remove('on')
-        }, 1500)
-        if (cheer) celebrate()
-        w.gl.domElement.addEventListener('webglcontextlost', () => {
-          if (!w.gone) setTimeout(goFlat, 60, 'the 3D stopped', true)
-        })
-        if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
-      }
-      swap()
-    })
-    .catch((e) => {
-      console.warn(e)
-      clearTimeout(wait)
-      $('stage').querySelector('canvas')?.remove()
-      world?.flat ? tell3d() : goFlat(e?.message || 'no 3D')
-    })
+  const ask = query.get('3d'),
+    rest = Date.now() - mem.get('cny-flat2', 0) < 6048e5
+  if (ask === '1') return load3d()
+  const hung = mem.get('cny-trying', 0)
+  if (ask === '0' || rest || hung) {
+    self.why3d = hung ? 'it hung last time' : ''
+    return goFlat(CHOSEN)
+  }
+  if (isPhone) goFlat(LATE)
+  load3d()
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data)

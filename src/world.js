@@ -1,5 +1,7 @@
 /* ---------- the night: blue-green landscape, blossom tree, river ---------- */
 async function build() {
+  /* build in small steps, so a slow phone still answers taps */
+  const breathe = () => new Promise((r) => setTimeout(r, document.hidden ? 0 : 12))
   const T = await import('three'),
     A = (p) => import('three/addons/' + p)
   const [
@@ -42,12 +44,20 @@ async function build() {
   } catch {
     gl = make({})
   }
+  /* some phones run the 3D but draw it wrongly. Count shaders that fail, so the page can go back to the picture */ let badShaders =
+    ''
+  gl.debug.onShaderError = (g, p, v, f) => {
+    badShaders = (g.getShaderInfoLog(f) || g.getShaderInfoLog(v) || g.getProgramInfoLog(p) || 'shader')
+      .trim()
+      .slice(0, 160)
+    console.warn(badShaders)
+  }
   const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
     lowest = 3
   let q = clamp(
       +mem.get(
-        'cny-quality',
-        small && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3) ? 1 : 0,
+        'cny-quality2',
+        small ? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 2 : 1) : 0,
       ) || 0,
       0,
       lowest,
@@ -144,6 +154,7 @@ async function build() {
   scene.add(face)
 
   /* wind: one function bends branches, flowers and grass together */
+  await breathe()
   const wind = (m) => {
     m.onBeforeCompile = (s) => {
       s.uniforms.uT = uT
@@ -184,6 +195,7 @@ async function build() {
   sky.renderOrder = -10
   scene.add(sky)
   /* moon */
+  await breathe()
   const moonTex = paint(768, 768, (c, W) => {
     const h = W / 2,
       g = c.createRadialGradient(h * 0.8, h * 0.76, W * 0.04, h, h, h)
@@ -278,6 +290,7 @@ async function build() {
    }
    A.a*=smoothstep(0.,1.,p.y/st.w)*.985;gl_FragColor=A;}`,
     })
+  await breathe()
   const inkS = new T.Scene()
   inkS.add(new T.Mesh(new T.PlaneGeometry(2, 2), inkM))
   inkS.children[0].frustumCulled = false
@@ -380,6 +393,7 @@ async function build() {
   }
 
   /* riverbank */
+  await breathe()
   const shore = (z) =>
     1.45 +
     0.17 * Math.max(0, z) +
@@ -532,6 +546,7 @@ async function build() {
   }
 
   /* the tree: hand-placed trunk and limbs, grown twigs */
+  await breathe()
   const wood = [],
     tips = []
   function limb(pts, r0, r1, sides, gn) {
@@ -620,6 +635,7 @@ async function build() {
       10,
       0.2,
     )
+  await breathe()
   const L = [
     limb(
       pt([
@@ -765,6 +781,7 @@ async function build() {
       [1.55, 2.35],
       [5.02, 4.42],
     ]
+  await breathe()
   const LAMPS = [
     [2.25, 3.05, 1.1, 0.3],
     [5.35, 2.2, 1.55, 0.25],
@@ -855,6 +872,7 @@ async function build() {
   ]
   /* more places to hang wishes, spread out and clear of lanterns, animals and each other */
   /* where the moon rabbit shows, as seen from the home view */
+  await breathe()
   const moonR = ((a) => {
     const w = smooth(a, 0.6, 1.3),
       r = Math.min(0.2, a * 0.34),
@@ -970,6 +988,7 @@ async function build() {
     bloomOn(c, small ? 12 : 20, 0.12)
     return k
   }
+  await breathe()
   const hangP = slots.map(([x, y], i) => {
     const len = 0.42 + ((i * 0.618) % 1) * 0.24
     return { len, k: twigTo(V(x, y + 0.32 + len, 1.2 + ((i * 0.382) % 1) * 0.5)) }
@@ -1021,6 +1040,7 @@ async function build() {
     return m
   }
   /* painted bark: warm brown with long flowing grain and a few swirls */
+  await breathe()
   const bark = paint(512, 1024, (c, W, H) => {
     c.fillStyle = '#96614f'
     c.fillRect(0, 0, W, H)
@@ -1133,6 +1153,7 @@ async function build() {
   }
 
   /* lanterns in the branches */
+  await breathe()
   const lampTex = paint(512, 256, (c, W, H) => {
     const g = c.createLinearGradient(0, 0, 0, H)
     g.addColorStop(0, '#8c1408')
@@ -1299,6 +1320,7 @@ async function build() {
   }
 
   /* the twelve animals */
+  await breathe()
   const animals = [],
     goats = [],
     faceT = paint(1024, 1024, (c) => paintFaces(c, 256)),
@@ -1399,6 +1421,7 @@ async function build() {
     goats.push({ G, m, hop: 0, ph: x })
   })
   /* fire sheep: a burning aura behind each one and embers climbing round it. All three share two draws, worked out on the graphics card. o = where and how big, w = how fired up (a tap sends it to 1) */
+  await breathe()
   const auS = { value: 1 },
     FN = goats.length,
     auO = goats.map(() => new T.Vector4()),
@@ -1493,6 +1516,7 @@ async function build() {
   }
 
   /* sky lanterns: paper bags of warm air, drifting up from beyond the river */
+  await breathe()
   const SKYN = small ? 13 : 20,
     skyL = [],
     skyTex = paint(512, 256, (c, W, H) => {
@@ -1653,6 +1677,7 @@ async function build() {
   }
 
   /* fireworks: every spark is worked out on the graphics card, one draw for all of them */
+  await breathe()
   const MIR = 0.5,
     mirP = V(99, 0, 0)
   let mirN = 0
@@ -1713,6 +1738,7 @@ async function build() {
     scene.add(m)
   }
   /* x and y are where it opens, over the middle hills */
+  await breathe()
   const FZ = -40,
     fire = (x, y, delay = 0, vol = 0.25, size = 1) => {
       if (still) return
@@ -1790,6 +1816,7 @@ async function build() {
       fwU.uS.value = ps
     }
   }
+  await breathe()
   const ripple = (x, z, a = 1) => rip[(ri = (ri + 1) % RN)].set(x, z, 0, a)
 
   /* mandarins */
@@ -1851,6 +1878,7 @@ async function build() {
     return g
   }
   /* a wish is a red packet with a small mandarin tied under it. All of them together take five draws */
+  await breathe()
   const CW = 0.4,
     CH = 0.58,
     FR = 0.1,
@@ -1925,6 +1953,7 @@ async function build() {
     return h >>> 0
   }
   /* fill the tree evenly: each next hook is the one furthest from those before it */
+  await breathe()
   const mid = (i, x = tall ? 2.6 : 2.5, y = 4.1) => Math.hypot(slots[i][0] - x, slots[i][1] - y),
     order = [slots.reduce((b, _, i) => (mid(i) < mid(b) ? i : b), 0)]
   while (order.length < slots.length) {
@@ -2254,7 +2283,7 @@ async function build() {
     P.copy(o)
     P.y += up
     P.project(cam)
-    slip.style.transform = `translate(${clamp(((P.x + 1) / 2) * W, 90, W - 90)}px,${Math.max(70, ((1 - P.y) / 2) * H)}px) translate(-50%,-100%)`
+    slip.style.transform = `translate(${clamp(((P.x + 1) / 2) * W, 90, W - 90)}px,${Math.max(slip.offsetHeight + 8, ((1 - P.y) / 2) * H)}px) translate(-50%,-100%)`
   }
 
   /* pointer */
@@ -2804,7 +2833,7 @@ async function build() {
         acc = cnt = 0
         if (ms > (calm ? 42 : 21.5) && q < lowest) {
           q += ms > (calm ? 70 : 38) && q < lowest - 1 ? 2 : 1
-          mem.set('cny-quality', q)
+          mem.set('cny-quality2', q)
           setRatio()
           sizeUp()
           fr = Math.min(fr, 1)
@@ -2833,8 +2862,43 @@ async function build() {
   gl.setRenderTarget(null)
   draw(0)
   go()
+  /* does the picture on screen look like anything? Compares 60 spots of the finished frame */
+  const check = () => {
+    draw(0)
+    const g = gl.getContext(),
+      w = g.drawingBufferWidth,
+      h = g.drawingBufferHeight,
+      b = new Uint8Array(4)
+    let lo = [255, 255, 255],
+      hi = [0, 0, 0]
+    g.bindFramebuffer(g.FRAMEBUFFER, null)
+    for (let i = 0; i < 60; i++) {
+      g.readPixels(
+        Math.floor((((i % 6) + 0.5) / 6) * w),
+        Math.floor(((Math.floor(i / 6) + 0.5) / 10) * h),
+        1,
+        1,
+        g.RGBA,
+        g.UNSIGNED_BYTE,
+        b,
+      )
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c], b[c])
+        hi[c] = Math.max(hi[c], b[c])
+      }
+    }
+    const spread = Math.max(...hi.map((x, c) => x - lo[c]))
+    return badShaders
+      ? 'a shader failed: ' + badShaders
+      : spread < 40
+        ? 'the 3D came out blank (' + spread + ')'
+        : g.isContextLost()
+          ? 'the 3D stopped'
+          : ''
+  }
   const api = {
     gl,
+    check,
     stop() {
       dead = true
       run = false

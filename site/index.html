@@ -39,7 +39,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 #stage{position:fixed;inset:0;touch-action:none;opacity:0;transition:opacity 1.2s}
 #stage.on{opacity:1}
 /* the picture of the tree: seen while the 3D loads, and kept where the 3D can't run */
-#pic{position:fixed;background-size:100% 100%;opacity:0;transition:opacity .5s,transform .7s cubic-bezier(.3,.8,.3,1)}#pic.on,.flat #pic{opacity:1}.flat #stage{display:none}#spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}.flat #spark{display:block}
+#pic{position:fixed;background-size:100% 100%;opacity:0;transition:opacity .5s,transform .7s cubic-bezier(.3,.8,.3,1)}#pic.on,.flat #pic{opacity:1}.flat #stage{visibility:hidden;pointer-events:none}#spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}.flat #spark{display:block}
 .hang{position:absolute;margin-left:-23px;background-size:100% 100%;border-radius:3px;box-shadow:0 4px 10px #0004;transform-origin:50% -24px;animation:sway 4.2s ease-in-out infinite}.hang::before{content:'';position:absolute;left:50%;bottom:100%;height:24px;width:2px;margin-left:-1px;background:var(--gold)}.hang::after{content:'';position:absolute;inset:-6px}@keyframes sway{0%,100%{rotate:-3.500deg}50%{rotate:3.500deg}}
 #note3d{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:182px;width:min(420px,calc(100vw - 36px));max-height:calc(100dvh - 210px);overflow:auto;background:var(--celadon);color:var(--ink);border-radius:12px;padding:16px 18px 18px;box-shadow:0 16px 50px #02101ab0;font-size:17px;line-height:1.38}#note3d b{display:block;font:500 23px/1.150 Alegreya,var(--han),serif;margin-bottom:5px}#note3d p+p,#note3d ol{margin:8px 0 0}#note3d ol{padding-left:22px;display:grid;gap:6px}#note3d .acts{margin-top:14px;gap:10px}#note3d .btn{flex:1;min-height:46px;padding:0 12px;font-size:17px}#note3d .btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--ink)}.reading #note3d,.finding #note3d{display:none}@media(min-width:701px){#note3d{left:auto;right:88px;transform:none;bottom:36px}}
 #bigw{position:fixed;left:50%;top:44%;width:min(290px,72vw,46vh);aspect-ratio:.7;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.300,.4,1),opacity .2s;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px #02101a;display:grid;align-content:center;padding:17% 12% 30%;text-align:center}#bigw.on{opacity:1;transform:translate(-50%,-50%)}#bigw canvas{position:absolute;inset:0;width:100%;height:100%}#bigw p{position:relative;font:500 clamp(20px,5.600vw,25px)/1.250 Alegreya,var(--han),serif;overflow-wrap:anywhere}#bigw b{position:relative;margin-top:12px;font-weight:700;font-size:17px;overflow-wrap:anywhere}
@@ -79,7 +79,7 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 #reader{bottom:max(26px,4vh)}.reading #reader{display:flex}
 .reading #ui,.finding #ui{opacity:0}.reading #ui button,.finding #ui button{pointer-events:none}
 #foundit{bottom:max(26px,4vh)}.finding #foundit{display:flex;animation:hudin .4s .5s both}#foundit div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#fname{font:500 clamp(28px,6vw,38px)/1.080 Alegreya,serif;text-shadow:0 1px 14px #051624,0 0 5px #051624}#fsub{text-shadow:0 1px 8px #051624,0 0 4px #051624;}
-#hunt{margin-top:12px;text-align:left;display:block;padding:8px 12px 7px;border-radius:8px;background:#0a2a3cb8;color:var(--silk);box-shadow:inset 0 0 0 1px #e0a94588}.hz{display:flex;gap:2px;font:400 21px/1.050 var(--han)}.hz i{font-style:normal;opacity:.42}.hz .got{opacity:1;color:#ffc93c}#hn{font-size:16px}#hz2{justify-content:center;gap:4px;font-size:25px;text-shadow:0 1px 8px #051624;background:#0a2a3cb8;border-radius:8px;padding:7px 12px}#hz2 i:not(.got){opacity:.4}#fsub{margin:0}@media(max-width:700px){#hz{display:none}#hunt{margin-top:9px;padding:6px 11px}}
+#hunt{margin-top:12px;text-align:left;display:block;padding:8px 12px 7px;border-radius:8px;background:#0a2a3cb8;color:var(--silk);box-shadow:inset 0 0 0 1px #e0a94588}.hz{display:flex;gap:2px;font:400 21px/1.050 var(--han)}.hz i{font-style:normal;opacity:.42}.hz .got{opacity:1;color:#ffc93c}#hn{font-size:16px}#hz2{justify-content:center;gap:4px;font-size:25px;text-shadow:0 1px 8px #051624;background:#0a2a3cb8;border-radius:8px;padding:7px 12px}#hz2 i:not(.got){opacity:.4}#fsub{margin:0}@media(max-width:700px){#hz{display:none}#hunt{margin-top:9px;padding:6px 11px}}#go3d{display:none;margin-top:9px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:700;font-size:17px;align-items:center;gap:8px}.flat #go3d{display:inline-flex}#go3d svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round}#go3d[disabled]{opacity:.75}#pic{cursor:pointer}
 #say{position:fixed;left:50%;bottom:8%;transform:translateX(-50%);font:500 22px/1.300 Alegreya,serif;text-align:center;width:min(420px,88vw);opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 1px 12px #051624,0 0 4px #051624}
 #say.on{opacity:1}
 @media(max-width:700px){
@@ -90,14 +90,25 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
  #ui{padding-bottom:max(8px,env(safe-area-inset-bottom))}.by{font-size:14px;margin-top:8px;text-align:center}.by .own{margin-left:10px}
  .acts{gap:10px}.acts .btn{flex:1;padding:0 8px;font-size:17px}#ui #toss{flex:1 0 100%}
 }
-@media(max-height:520px){.scroll4,.head p{display:none}}
+@media(max-height:520px){.scroll4,#count span{display:none!important}#ui{padding:12px 18px 10px}.head h1{font-size:26px!important;max-width:none}.head p{margin-top:2px;font-size:16px}#hunt{margin-top:7px;padding:5px 10px}#hz{display:none}#go3d{margin:7px 0 0 8px;min-height:36px;vertical-align:top}.acts .btn{min-height:42px;font-size:16px;padding:0 16px;flex:none!important}.acts{gap:8px}.by{margin-top:5px;font-size:13px;line-height:20px;text-align:left}
+ #music,#sound,#lang,#greetb{width:42px;height:42px;right:max(12px,env(safe-area-inset-right))}#music{top:10px}#sound{top:58px}#lang{top:106px}#greetb{top:154px}.hud .btn{min-height:42px}#hold{top:12px}#reader,#foundit{bottom:10px;gap:6px}#hz2{display:none}#say{bottom:70px}
+ #note3d{bottom:10px!important;right:66px!important;left:auto!important;transform:none!important;max-height:calc(100dvh - 20px)}#bigw{width:min(200px,50vh);top:42%}#bigw p{font-size:16px}
+ .sheet{inset:0 auto 0 0!important;width:min(460px,100vw)!important;height:100dvh!important;border-radius:0!important}}
+#wish,#greet{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
 </style>
+<script>
+/* ?check=1 shows a small report to screenshot. It runs on its own, so it works even when the page doesn't */
+(function(){var bad=[];addEventListener('error',function(e){bad.push((e.message||(e.target&&(e.target.src||e.target.href))||'error')+(e.lineno?' @'+e.lineno:''))},true);addEventListener('unhandledrejection',function(e){bad.push(String(e.reason&&e.reason.message||e.reason))});
+if(location.search.indexOf('check=1')<0)return;var g='none',v='';try{var c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');if(x){v=x.getParameter(x.VERSION);var i=x.getExtension('WEBGL_debug_renderer_info');g=i?x.getParameter(i.UNMASKED_RENDERER_WEBGL):'hidden'}}catch(e){g=String(e)}
+var t0=Date.now(),last=t0,gap=0;setInterval(function(){var n=Date.now();gap=Math.max(gap,n-last);last=n},50);
+addEventListener('DOMContentLoaded',function(){var d=document.createElement('pre');d.style.cssText='position:fixed;z-index:99;left:8px;right:8px;top:34%;margin:0;padding:12px;background:#fff;color:#111;font:14px/1.35 monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;pointer-events:none';document.body.append(d);setInterval(function(){var r=window.river;d.textContent='Mode: '+(document.body.className||'3D or loading')+'\nReason: '+(window.why3d||'-')+'\n3D: '+(r?r.speed():'not running')+'\nGraphics: '+g+'\n'+v+'\nScreen: '+innerWidth+' x '+innerHeight+' @'+devicePixelRatio+'\nLongest freeze: '+gap+' ms\nErrors: '+(bad.slice(0,4).join(' | ')||'none')+'\n'+navigator.userAgent},700)})})()
+</script>
 <div id="pic"><div id="hangs"></div></div><canvas id="spark" aria-hidden="true"></canvas>
 <div id="stage" role="img" aria-label="A blossom tree on a riverbank at night with red packets in its branches, zodiac animals hiding around it, a full moon and ink-wash hills" data-zha="夜里河边的一棵花树，枝上挂着红包，十二生肖藏在四周，天上有满月，远处是水墨山水"></div>
 <div id="silk"></div>
 <main id="ui">
  <div class="head"><div class="scroll4" lang="zh" aria-hidden="true">羊年大吉<span class="seal">丁未</span></div>
-  <div><h1 data-zh="新春快乐">Happy Year of the Goat</h1><p id="count"></p><button id="hunt"><span id="hz" class="hz" lang="zh" aria-hidden="true"></span><span id="hn"></span></button></div></div>
+  <div><h1 data-zh="新春快乐">Happy Year of the Goat</h1><p id="count"></p><button id="hunt"><span id="hz" class="hz" lang="zh" aria-hidden="true"></span><span id="hn"></span></button><button id="go3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8.500 4.800v9.400L12 21.500l-8.500-4.800V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/></svg><span></span></button></div></div>
  <div class="foot"><div class="acts"><button class="btn" id="toss" data-zh="挂心愿">Hang a wish</button><button class="btn line" id="read1">Read the wishes</button><button class="btn line" id="find" data-zh="查生肖运程">Find my sign</button></div>
   <p class="by"><span data-zh="灵感来自 ">Inspired by </span><a href="https://github.com/friedbeef1/christmas-globe" target="_blank" rel="noopener">Little Lights</a><span data-zh="，作者 James Yeang"> by James Yeang</span> <a href="https://github.com/chuahzc/cny2027#make-your-own" target="_blank" rel="noopener" class="own" data-zh="自己做一个">Make your own</a></p></div>
 </main>
@@ -218,6 +229,13 @@ dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-he
  <div class="acts"><button class="btn line" id="gcopy">Copy link</button><button class="btn" type="button" id="gshare" data-zh="发送">Send</button></div><button type="button" id="gsee" data-zh="先看看卡片">See the card first</button></form></dialog>
 <dialog id="hello" aria-labelledby="hto hmsg"><form id="hform"><div id="hcard"><canvas id="hcan" aria-hidden="true"></canvas><div><p id="hto"></p><p id="hmsg"></p><p id="hfrom"></p></div></div><button class="btn" data-zh="打开">Open it</button></form></dialog>
 
+<style>
+/* a phone held sideways */
+@media(max-height:520px){
+ #hcard{width:min(320px,46vw);aspect-ratio:auto;height:min(300px,86dvh);padding:70px 24px 26px}#hto{font-size:24px}#hmsg{font-size:18px;margin:5px 0}#hfrom{font-size:15px}#hform{display:flex;align-items:center;gap:26px}#hform .btn{margin:0}
+ #wish{width:min(640px,96vw)}#wform{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;padding:14px 18px!important;text-align:left!important;align-content:start}#wform h2{font-size:24px;grid-column:2;margin:0}#wform h2+p{display:none}#wform .packet{grid-column:1;grid-row:1/9;margin:0;width:min(212px,66dvh);align-self:center}#wform>:not(.packet){grid-column:2}#picks{margin:8px 0;gap:5px}#picks button{max-height:44px}#wname{min-height:42px;margin:2px 0 4px}#wish .acts{margin-top:6px;justify-content:flex-start}#wish .btn{min-height:42px}#wish .small{font-size:14px;line-height:1.3}
+ #greet{width:min(640px,96vw)}#gform{padding:12px 18px!important}#greet h2{font-size:24px}#greet form>p:first-of-type{display:none}#gform{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}#gform>*{grid-column:1/-1}#gform label[for=gto],#gto{grid-column:1}#gform label[for=gfrom],#gfrom{grid-column:2}#gform label{grid-row:2}#gto,#gfrom{grid-row:3;margin:2px 0 6px}#gform .acts{margin-top:8px}#gform .x{grid-row:1}#gsee{margin-top:0}}
+</style>
 <script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
 <link rel="modulepreload" href="./lib/three/build/three.module.min.js">
 <link rel="modulepreload" href="./lib/three/build/three.core.min.js">
@@ -2553,13 +2571,14 @@ const plain = (s, n = 24) =>
     .trim()
     .slice(0, n)
     .trim()
+/* a sideways card has no room for the goat */
 const cardDraw = () => {
   const v = $('hcan'),
     b = $('hcard').getBoundingClientRect(),
     k = 2
   v.width = b.width * k
   v.height = b.height * k
-  drawPacket(v.getContext('2d'), v.width, v.height, 3, true, 28)
+  drawPacket(v.getContext('2d'), v.width, v.height, b.width > b.height * 0.9 ? 0 : 3, true, 28)
 }
 let cardFor = null,
   cheer = false,
@@ -4884,9 +4903,9 @@ function flatWorld(why) {
     hang()
   }
   function hang() {
-    const taken = [...document.querySelectorAll('.head,.foot,#music,#sound,#lang,#greetb')].map((e) =>
-        e.getBoundingClientRect(),
-      ),
+    const taken = [
+        ...document.querySelectorAll('.scroll4,.head h1,#count,#hunt,#go3d,.acts .btn,.by,#music,#sound,#lang,#greetb'),
+      ].map((e) => e.getBoundingClientRect()),
       w = W < 700 ? 36 : 46,
       h = w * 1.45
     const free = shot.spots
@@ -5010,7 +5029,8 @@ function flatWorld(why) {
   }
   const me = {
     flat: true,
-    speed: () => word('Picture version: ', '图片版：') + why,
+    why,
+    speed: () => word('Picture version: ', '图片版：') + me.why,
     sync(l) {
       list = l
       hang()
@@ -5104,6 +5124,8 @@ function flatWorld(why) {
 
 /* ---------- the night: blue-green landscape, blossom tree, river ---------- */
 async function build() {
+  /* build in small steps, so a slow phone still answers taps */
+  const breathe = () => new Promise((r) => setTimeout(r, document.hidden ? 0 : 12))
   const T = await import('three'),
     A = (p) => import('three/addons/' + p)
   const [
@@ -5146,12 +5168,20 @@ async function build() {
   } catch {
     gl = make({})
   }
+  /* some phones run the 3D but draw it wrongly. Count shaders that fail, so the page can go back to the picture */ let badShaders =
+    ''
+  gl.debug.onShaderError = (g, p, v, f) => {
+    badShaders = (g.getShaderInfoLog(f) || g.getShaderInfoLog(v) || g.getProgramInfoLog(p) || 'shader')
+      .trim()
+      .slice(0, 160)
+    console.warn(badShaders)
+  }
   const TOP = Math.min(devicePixelRatio || 1, small ? 2.1 : 1.6),
     lowest = 3
   let q = clamp(
       +mem.get(
-        'cny-quality',
-        small && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3) ? 1 : 0,
+        'cny-quality2',
+        small ? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ? 2 : 1) : 0,
       ) || 0,
       0,
       lowest,
@@ -5248,6 +5278,7 @@ async function build() {
   scene.add(face)
 
   /* wind: one function bends branches, flowers and grass together */
+  await breathe()
   const wind = (m) => {
     m.onBeforeCompile = (s) => {
       s.uniforms.uT = uT
@@ -5288,6 +5319,7 @@ async function build() {
   sky.renderOrder = -10
   scene.add(sky)
   /* moon */
+  await breathe()
   const moonTex = paint(768, 768, (c, W) => {
     const h = W / 2,
       g = c.createRadialGradient(h * 0.8, h * 0.76, W * 0.04, h, h, h)
@@ -5382,6 +5414,7 @@ async function build() {
    }
    A.a*=smoothstep(0.,1.,p.y/st.w)*.985;gl_FragColor=A;}`,
     })
+  await breathe()
   const inkS = new T.Scene()
   inkS.add(new T.Mesh(new T.PlaneGeometry(2, 2), inkM))
   inkS.children[0].frustumCulled = false
@@ -5484,6 +5517,7 @@ async function build() {
   }
 
   /* riverbank */
+  await breathe()
   const shore = (z) =>
     1.45 +
     0.17 * Math.max(0, z) +
@@ -5636,6 +5670,7 @@ async function build() {
   }
 
   /* the tree: hand-placed trunk and limbs, grown twigs */
+  await breathe()
   const wood = [],
     tips = []
   function limb(pts, r0, r1, sides, gn) {
@@ -5724,6 +5759,7 @@ async function build() {
       10,
       0.2,
     )
+  await breathe()
   const L = [
     limb(
       pt([
@@ -5869,6 +5905,7 @@ async function build() {
       [1.55, 2.35],
       [5.02, 4.42],
     ]
+  await breathe()
   const LAMPS = [
     [2.25, 3.05, 1.1, 0.3],
     [5.35, 2.2, 1.55, 0.25],
@@ -5959,6 +5996,7 @@ async function build() {
   ]
   /* more places to hang wishes, spread out and clear of lanterns, animals and each other */
   /* where the moon rabbit shows, as seen from the home view */
+  await breathe()
   const moonR = ((a) => {
     const w = smooth(a, 0.6, 1.3),
       r = Math.min(0.2, a * 0.34),
@@ -6074,6 +6112,7 @@ async function build() {
     bloomOn(c, small ? 12 : 20, 0.12)
     return k
   }
+  await breathe()
   const hangP = slots.map(([x, y], i) => {
     const len = 0.42 + ((i * 0.618) % 1) * 0.24
     return { len, k: twigTo(V(x, y + 0.32 + len, 1.2 + ((i * 0.382) % 1) * 0.5)) }
@@ -6125,6 +6164,7 @@ async function build() {
     return m
   }
   /* painted bark: warm brown with long flowing grain and a few swirls */
+  await breathe()
   const bark = paint(512, 1024, (c, W, H) => {
     c.fillStyle = '#96614f'
     c.fillRect(0, 0, W, H)
@@ -6237,6 +6277,7 @@ async function build() {
   }
 
   /* lanterns in the branches */
+  await breathe()
   const lampTex = paint(512, 256, (c, W, H) => {
     const g = c.createLinearGradient(0, 0, 0, H)
     g.addColorStop(0, '#8c1408')
@@ -6403,6 +6444,7 @@ async function build() {
   }
 
   /* the twelve animals */
+  await breathe()
   const animals = [],
     goats = [],
     faceT = paint(1024, 1024, (c) => paintFaces(c, 256)),
@@ -6503,6 +6545,7 @@ async function build() {
     goats.push({ G, m, hop: 0, ph: x })
   })
   /* fire sheep: a burning aura behind each one and embers climbing round it. All three share two draws, worked out on the graphics card. o = where and how big, w = how fired up (a tap sends it to 1) */
+  await breathe()
   const auS = { value: 1 },
     FN = goats.length,
     auO = goats.map(() => new T.Vector4()),
@@ -6597,6 +6640,7 @@ async function build() {
   }
 
   /* sky lanterns: paper bags of warm air, drifting up from beyond the river */
+  await breathe()
   const SKYN = small ? 13 : 20,
     skyL = [],
     skyTex = paint(512, 256, (c, W, H) => {
@@ -6757,6 +6801,7 @@ async function build() {
   }
 
   /* fireworks: every spark is worked out on the graphics card, one draw for all of them */
+  await breathe()
   const MIR = 0.5,
     mirP = V(99, 0, 0)
   let mirN = 0
@@ -6817,6 +6862,7 @@ async function build() {
     scene.add(m)
   }
   /* x and y are where it opens, over the middle hills */
+  await breathe()
   const FZ = -40,
     fire = (x, y, delay = 0, vol = 0.25, size = 1) => {
       if (still) return
@@ -6894,6 +6940,7 @@ async function build() {
       fwU.uS.value = ps
     }
   }
+  await breathe()
   const ripple = (x, z, a = 1) => rip[(ri = (ri + 1) % RN)].set(x, z, 0, a)
 
   /* mandarins */
@@ -6955,6 +7002,7 @@ async function build() {
     return g
   }
   /* a wish is a red packet with a small mandarin tied under it. All of them together take five draws */
+  await breathe()
   const CW = 0.4,
     CH = 0.58,
     FR = 0.1,
@@ -7029,6 +7077,7 @@ async function build() {
     return h >>> 0
   }
   /* fill the tree evenly: each next hook is the one furthest from those before it */
+  await breathe()
   const mid = (i, x = tall ? 2.6 : 2.5, y = 4.1) => Math.hypot(slots[i][0] - x, slots[i][1] - y),
     order = [slots.reduce((b, _, i) => (mid(i) < mid(b) ? i : b), 0)]
   while (order.length < slots.length) {
@@ -7358,7 +7407,7 @@ async function build() {
     P.copy(o)
     P.y += up
     P.project(cam)
-    slip.style.transform = `translate(${clamp(((P.x + 1) / 2) * W, 90, W - 90)}px,${Math.max(70, ((1 - P.y) / 2) * H)}px) translate(-50%,-100%)`
+    slip.style.transform = `translate(${clamp(((P.x + 1) / 2) * W, 90, W - 90)}px,${Math.max(slip.offsetHeight + 8, ((1 - P.y) / 2) * H)}px) translate(-50%,-100%)`
   }
 
   /* pointer */
@@ -8546,7 +8595,7 @@ function shoot(t) {
         acc = cnt = 0
         if (ms > (calm ? 42 : 21.5) && q < lowest) {
           q += ms > (calm ? 70 : 38) && q < lowest - 1 ? 2 : 1
-          mem.set('cny-quality', q)
+          mem.set('cny-quality2', q)
           setRatio()
           sizeUp()
           fr = Math.min(fr, 1)
@@ -8575,8 +8624,43 @@ function shoot(t) {
   gl.setRenderTarget(null)
   draw(0)
   go()
+  /* does the picture on screen look like anything? Compares 60 spots of the finished frame */
+  const check = () => {
+    draw(0)
+    const g = gl.getContext(),
+      w = g.drawingBufferWidth,
+      h = g.drawingBufferHeight,
+      b = new Uint8Array(4)
+    let lo = [255, 255, 255],
+      hi = [0, 0, 0]
+    g.bindFramebuffer(g.FRAMEBUFFER, null)
+    for (let i = 0; i < 60; i++) {
+      g.readPixels(
+        Math.floor((((i % 6) + 0.5) / 6) * w),
+        Math.floor(((Math.floor(i / 6) + 0.5) / 10) * h),
+        1,
+        1,
+        g.RGBA,
+        g.UNSIGNED_BYTE,
+        b,
+      )
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c], b[c])
+        hi[c] = Math.max(hi[c], b[c])
+      }
+    }
+    const spread = Math.max(...hi.map((x, c) => x - lo[c]))
+    return badShaders
+      ? 'a shader failed: ' + badShaders
+      : spread < 40
+        ? 'the 3D came out blank (' + spread + ')'
+        : g.isContextLost()
+          ? 'the 3D stopped'
+          : ''
+  }
   const api = {
     gl,
+    check,
     stop() {
       dead = true
       run = false
@@ -8686,14 +8770,15 @@ $('lang').onclick = () => {
   cardText()
   world?.flat && world.sync(wall.list)
   noteWords()
+  label3d()
   $('say').classList.remove('on')
 }
 speak()
 /* The picture shows first. The 3D takes over once it's ready. If it can't run, is too slow, or stops, the picture version carries on by itself, and that device goes straight to it for a week. ?3d=1 tries the 3D again */
 const query = new URLSearchParams(location.search)
 if (query.get('3d') === '1') {
-  mem.set('cny-flat', 0)
-  mem.set('cny-note3d', 0)
+  mem.set('cny-flat2', 0)
+  mem.set('cny-note3d2', 0)
 }
 const isPhone = Math.min(screen.width, screen.height) < 700
 function noteWords() {
@@ -8739,7 +8824,7 @@ function noteWords() {
 }
 $('ok3d').onclick = () => {
   $('note3d').hidden = true
-  mem.set('cny-note3d', 1)
+  mem.set('cny-note3d2', 1)
 }
 $('how3').onclick = () => {
   if ($('how3d').hidden) {
@@ -8750,11 +8835,12 @@ $('how3').onclick = () => {
     const u = new URL(location.href)
     u.searchParams.set('3d', '1')
     u.hash = ''
-    location.href = u.href
+    if (u.href === location.href) location.reload()
+    else location.href = u.href
   }
 }
 function tell3d() {
-  if (mem.get('cny-note3d', 0) || query.get('3d') === '0') return
+  if (mem.get('cny-note3d2', 0) || query.get('3d') === '0') return
   noteWords()
   setTimeout(
     () => {
@@ -8767,53 +8853,123 @@ function goFlat(why, keep) {
   if (world?.flat) return
   const w = world
   world = flatWorld(why)
-  if (keep) mem.set('cny-flat', Date.now())
+  if (keep) {
+    mem.set('cny-flat2', Date.now())
+    mem.set('cny-trying', 0)
+  }
   w?.stop()
+  label3d()
   world.sync(wall.list)
   if (cheer) celebrate()
-  if (why !== LATE) tell3d()
+  if (why !== LATE && why !== CHOSEN) tell3d()
 }
-const LATE = 'the 3D is still loading'
+/* Phones start on the picture version, which works at once, while the 3D loads behind it. If a phone hangs on the 3D, 'trying' is still set on the next visit, so that visit stays on the picture and offers a button */
+const LATE = 'the 3D is still loading',
+  CHOSEN = 'tap See it in 3D'
+let busy3d = false
+function label3d() {
+  $('go3d').disabled = busy3d
+  $('go3d').lastElementChild.textContent = busy3d
+    ? L('Loading 3D\u2026', '正在加载 3D\u2026')
+    : L('See it in 3D', '看 3D 版')
+}
+function load3d() {
+  if (busy3d) return
+  busy3d = true
+  mem.set('cny-trying', 1)
+  label3d()
+  const wait = setTimeout(goFlat, 3000, LATE)
+  const fail = (why) => {
+    busy3d = false
+    mem.set('cny-trying', 0)
+    clearTimeout(wait)
+    $('stage').querySelector('canvas')?.remove()
+    label3d()
+    self.why3d = why
+    if (world?.flat) {
+      world.why = why
+      tell3d()
+    } else goFlat(why)
+  }
+  setTimeout(
+    () =>
+      build()
+        .then((w) => {
+          const swap = () => {
+            if (
+              world?.flat &&
+              (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className))
+            )
+              return setTimeout(swap, 800)
+            const wrong = w.check()
+            if (wrong) {
+              w.stop()
+              return fail(wrong)
+            }
+            clearTimeout(wait)
+            busy3d = false
+            world?.end?.()
+            $('note3d').hidden = true
+            world = self.river = w
+            w.sync(wall.list)
+            $('stage').classList.add('on')
+            if (isPhone && !mem.get('cny-tip2', 0)) {
+              mem.set('cny-tip2', 1)
+              setTimeout(() => {
+                if (!document.querySelector('dialog[open]'))
+                  say(
+                    innerHeight > innerWidth
+                      ? L(
+                          'Turn your phone sideways for the wide view. It\u2019s best on a computer.',
+                          '把手机横着看更宽。用电脑看最精彩。',
+                        )
+                      : L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'),
+                    4500,
+                  )
+              }, 3500)
+            }
+            setTimeout(() => {
+              if (!world.flat) pic.classList.remove('on')
+            }, 1500)
+            if (cheer) celebrate()
+            setTimeout(() => {
+              if (world === w) mem.set('cny-trying', 0)
+            }, 4000)
+            w.gl.domElement.addEventListener('webglcontextlost', () => setTimeout(goFlat, 60, 'the 3D stopped', true))
+            if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
+          }
+          swap()
+        })
+        .catch((e) => {
+          console.warn(e)
+          fail(e?.message || 'no 3D')
+        }),
+    isPhone ? 120 : 0,
+  )
+}
+/* leaving early isn't a hang: a page that has really hung can't run this */
+addEventListener('pagehide', () => {
+  if (busy3d || mem.get('cny-trying', 0)) mem.set('cny-trying', 0)
+})
+$('go3d').onclick = () => {
+  mem.set('cny-flat2', 0)
+  mem.set('cny-note3d2', 0)
+  say(L('Loading the 3D. The page may pause for a few seconds.', '正在加载 3D，画面可能会停几秒。'), 6000)
+  load3d()
+}
 function start(d) {
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
-  if (query.get('3d') === '0' || Date.now() - mem.get('cny-flat', 0) < 6048e5) return goFlat('chosen for this device')
-  const wait = setTimeout(goFlat, 7000, LATE)
-  build()
-    .then((w) => {
-      clearTimeout(wait)
-      const swap = () => {
-        if (world?.flat && (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className)))
-          return setTimeout(swap, 800)
-        world?.end?.()
-        $('note3d').hidden = true
-        world = self.river = w
-        if (isPhone && !mem.get('cny-tip', 0)) {
-          mem.set('cny-tip', 1)
-          setTimeout(() => {
-            if (!document.querySelector('dialog[open]'))
-              say(L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'), 4500)
-          }, 3500)
-        }
-        w.sync(wall.list)
-        $('stage').classList.add('on')
-        setTimeout(() => {
-          if (!world.flat) pic.classList.remove('on')
-        }, 1500)
-        if (cheer) celebrate()
-        w.gl.domElement.addEventListener('webglcontextlost', () => {
-          if (!w.gone) setTimeout(goFlat, 60, 'the 3D stopped', true)
-        })
-        if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
-      }
-      swap()
-    })
-    .catch((e) => {
-      console.warn(e)
-      clearTimeout(wait)
-      $('stage').querySelector('canvas')?.remove()
-      world?.flat ? tell3d() : goFlat(e?.message || 'no 3D')
-    })
+  const ask = query.get('3d'),
+    rest = Date.now() - mem.get('cny-flat2', 0) < 6048e5
+  if (ask === '1') return load3d()
+  const hung = mem.get('cny-trying', 0)
+  if (ask === '0' || rest || hung) {
+    self.why3d = hung ? 'it hung last time' : ''
+    return goFlat(CHOSEN)
+  }
+  if (isPhone) goFlat(LATE)
+  load3d()
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))
 self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data)

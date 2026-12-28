@@ -140,9 +140,9 @@ function flatWorld(why) {
     hang()
   }
   function hang() {
-    const taken = [...document.querySelectorAll('.head,.foot,#music,#sound,#lang,#greetb')].map((e) =>
-        e.getBoundingClientRect(),
-      ),
+    const taken = [
+        ...document.querySelectorAll('.scroll4,.head h1,#count,#hunt,#go3d,.acts .btn,.by,#music,#sound,#lang,#greetb'),
+      ].map((e) => e.getBoundingClientRect()),
       w = W < 700 ? 36 : 46,
       h = w * 1.45
     const free = shot.spots
@@ -266,7 +266,8 @@ function flatWorld(why) {
   }
   const me = {
     flat: true,
-    speed: () => word('Picture version: ', '图片版：') + why,
+    why,
+    speed: () => word('Picture version: ', '图片版：') + me.why,
     sync(l) {
       list = l
       hang()

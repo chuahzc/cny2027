@@ -71,6 +71,7 @@ Put your own password between the last two quotes. Use 12 characters or more, on
 | "needs the pdo_sqlite PHP extension" | cPanel, **Select PHP Version**, **Extensions**, tick `pdo_sqlite`. |
 | "The data folder isn't writable" | Right-click the `data` folder, **Change Permissions**, set it to 755. |
 | A blank or broken page | Check that PHP is version 7.4 or newer. |
+| The 3D doesn't show on one phone | Open your page with `?check=1` at the end. It shows a short report. |
 
 ### Remove a bad wish
 

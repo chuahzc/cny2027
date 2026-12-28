@@ -6,13 +6,14 @@ const plain = (s, n = 24) =>
     .trim()
     .slice(0, n)
     .trim()
+/* a sideways card has no room for the goat */
 const cardDraw = () => {
   const v = $('hcan'),
     b = $('hcard').getBoundingClientRect(),
     k = 2
   v.width = b.width * k
   v.height = b.height * k
-  drawPacket(v.getContext('2d'), v.width, v.height, 3, true, 28)
+  drawPacket(v.getContext('2d'), v.width, v.height, b.width > b.height * 0.9 ? 0 : 3, true, 28)
 }
 let cardFor = null,
   cheer = false,
