@@ -123,6 +123,7 @@ function flatWorld(why) {
   let list = [],
     over = false,
     zoomAt = 0,
+    seeing = -1,
     dots = [],
     soon = [],
     W,
@@ -243,7 +244,20 @@ function flatWorld(why) {
   }
   const tap = (e) => {
     const read = document.body.classList.contains('reading')
-    /* zoomed in: a tap anywhere goes back out */ if (read || document.body.classList.contains('finding')) {
+    /* zoomed in: tap the animal and it hops, tap anywhere else to go back out */ if (
+      !read &&
+      seeing >= 0 &&
+      Math.hypot(e.clientX - W / 2, e.clientY - H * 0.42) < Math.min(W, H) * 0.23
+    ) {
+      sfx.squeak(seeing)
+      if (!still)
+        pic.animate(
+          [0, -16, 0, -6, 0].map((y) => ({ translate: `0 ${y}px` })),
+          { duration: 420, easing: 'ease-out' },
+        )
+      return
+    }
+    if (read || document.body.classList.contains('finding')) {
       if (performance.now() - zoomAt > 600) read ? me.blur() : me.leave()
       return
     }
@@ -291,6 +305,7 @@ function flatWorld(why) {
     },
     visit(i) {
       me.blur()
+      seeing = i
       zoomAt = performance.now()
       const [x, y] = shot.zoo[i],
         p = at(x, y)
@@ -299,6 +314,7 @@ function flatWorld(why) {
       document.body.classList.add('finding')
     },
     leave() {
+      seeing = -1
       pic.style.transform = ''
       document.body.classList.remove('finding')
     },

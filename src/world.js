@@ -2423,6 +2423,15 @@ async function build() {
     down.delete(e.pointerId)
     if (seq?.drag) seq.drag = null
   })
+  /* going back out brings the buttons back, so the rest of this tap must not press one */
+  const eat = () => {
+    const no = (q) => {
+      q.stopPropagation()
+      q.preventDefault()
+    }
+    addEventListener('click', no, true)
+    setTimeout(() => removeEventListener('click', no, true), 350)
+  }
   stage.addEventListener('pointerup', (e) => {
     if (!down.delete(e.pointerId)) return
     if (seq?.phase === 'hold' && seq.drag) {
@@ -2435,11 +2444,34 @@ async function build() {
     }
     if (mv > 12 || epic) return
     if (seq) {
-      if (seq.phase === 'done' && seq.t > 1) seq.t = 9
+      if (seq.phase === 'done' && seq.t > 1) {
+        eat()
+        seq.t = 9
+      }
       return
     }
-    /* zoomed in: a tap anywhere goes back out */ if (visit >= 0 || focus) {
-      if (performance.now() - zoomAt > 600) visit >= 0 ? leave() : blur()
+    /* zoomed in: tap the animal and it hops, tap anywhere else to go back out */ if (visit >= 0) {
+      const a = animals[visit]
+      P.copy(a.G.position)
+      P.y += a.h * 0.5
+      const r = Math.max(40, (a.h * 0.62 * H) / (2 * cam.position.distanceTo(P) * Math.tan((17.5 * Math.PI) / 180)))
+      const on = (q) => {
+        P.copy(q).project(cam)
+        return Math.hypot(((P.x + 1) / 2) * W - e.clientX, ((1 - P.y) / 2) * H - e.clientY) < r
+      }
+      /* the middle of what the camera looks at counts too: the dragon is much longer than its head */ if (
+        on(P) ||
+        on(goal.l)
+      ) {
+        a.hop = 1
+        return sfx.squeak(visit)
+      }
+    }
+    if (visit >= 0 || focus) {
+      if (performance.now() - zoomAt > 600) {
+        eat()
+        visit >= 0 ? leave() : blur()
+      }
       return
     }
     const h = near2(e.clientX, e.clientY)
