@@ -38,7 +38,7 @@ Find all 12 animals, then tap each of the three goats once so they catch fire. ä
 
 You don't need to know how to code. There are two ways, and both let everyone share one tree:
 
-- **No website or domain?** Use Cloudflare's free plan. You type a few commands, and the steps are in [cloudflare/README.txt](cloudflare/README.txt).
+- **No website or domain?** Use Cloudflare's free plan. You do it all in the browser, and the steps are in [cloudflare/README.txt](cloudflare/README.txt).
 - **Already have web hosting with cPanel?** Follow the steps below. It takes about 10 minutes, with no commands to type.
 
 **1. Download it.** On this page, press the green **Code** button, then **Download ZIP**. Open the zip on your computer. You only need the folder called `site`.

@@ -1,7 +1,26 @@
 YEAR OF THE GOAT WISHING TREE, for Cloudflare (free, no domain needed)
 
-Everyone who opens your link shares the same tree. These steps are for a Mac.
-On Windows, use PowerShell instead of Terminal.
+Everyone who opens your link shares the same tree.
+
+THE EASY WAY, IN YOUR BROWSER
+1. On GitHub, press Fork to make your own copy of this repository.
+2. In the Cloudflare dashboard, open Workers & Pages and check "Your subdomain". Press
+   Change if you don't want that name in your address.
+3. Press Create application, choose GitHub, sign in, and pick your copy.
+4. Fill in the settings. The name must be exactly this, or the build fails:
+      Project name:     wishing-tree
+      Build command:    (leave empty)
+      Deploy command:   npx wrangler deploy
+      Root directory:   cloudflare
+   Press Save and Deploy.
+5. Open the new wishing-tree app, then Settings, then Variables and Secrets, then Add.
+   Type: Secret. Name: KEEPER_PASSWORD. Value: your own password, 12 characters or more.
+   Press Deploy.
+6. Open the address it shows, and hang a wish.
+After that, any change you save on GitHub goes live by itself. Wishes are kept.
+
+THE OTHER WAY, WITH COMMANDS
+These steps are for a Mac. On Windows, use PowerShell instead of Terminal.
 
 1. MAKE A FREE CLOUDFLARE ACCOUNT
    Sign up at https://dash.cloudflare.com/sign-up and confirm your email.

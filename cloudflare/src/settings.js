@@ -8,7 +8,7 @@ export default {
   // The wishes already on the tree when it opens. Edit them BEFORE you go live.
   // Up to 80 characters each. Designs: 0 Fortune, 1 Gold, 2 Blossom, 3 Goat,
   // 4 Mandarin, 5 Koi, 6 Fireworks, 7 Cloud.
-  firstWishes: [{ name: 'Your name', design: 3, wish: 'Good health, good friends, and more dinners together this year.' }],
+  firstWishes: [{ name: 'Wishing Tree', design: 3, wish: 'Good health, good friends, and more dinners together this year.' }],
 
   // Words that are refused straight away. Add or take out any you like.
   blockedWords: [
