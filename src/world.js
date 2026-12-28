@@ -2779,7 +2779,9 @@ async function build() {
   let acc = 0,
     cnt = 0,
     busy = 0,
-    shownMs = 0
+    shownMs = 0,
+    poor = 0,
+    dead = false
   const wake = () => {
     busy = performance.now()
   }
@@ -2806,13 +2808,13 @@ async function build() {
           setRatio()
           sizeUp()
           fr = Math.min(fr, 1)
-        }
+        } else if (ms > 90 && q >= lowest && ++poor > 2) api.slow?.()
       }
     }
     draw(Math.min(0.05, raw / 1000 || 0.016))
   }
   const go = () => {
-    const v = !document.hidden
+    const v = !document.hidden && !dead
     if (v && !run) {
       run = true
       last = performance.now()
@@ -2831,8 +2833,24 @@ async function build() {
   gl.setRenderTarget(null)
   draw(0)
   go()
-  return {
+  const api = {
     gl,
+    stop() {
+      dead = true
+      run = false
+      api.slow = null
+      try {
+        gl.dispose()
+        gl.forceContextLoss()
+      } catch {}
+      gl.domElement.remove()
+    },
+    spots: () =>
+      hangP.map((h) => {
+        P.copy(h.k.at)
+        P.project(cam)
+        return [(P.x + 1) / 2, (1 - P.y) / 2]
+      }),
     fire: () => skyFire(0, 0.3),
     get quality() {
       return q
@@ -2890,4 +2908,5 @@ async function build() {
       draw(dt)
     },
   }
+  return api
 }

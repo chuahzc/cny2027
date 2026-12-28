@@ -178,7 +178,8 @@ function say(t, ms = 3200) {
 
 /* ---------- sound ---------- */
 /* @include sfx.js */
-$('sound').onclick = sfx.flip
+$('music').onclick = () => sfx.flipMusic()
+$('sound').onclick = () => sfx.flipSound()
 /* three quick taps on the red seal show how fast the page is running */
 {
   let n = 0,
@@ -201,6 +202,8 @@ $('sound').onclick = sfx.flip
 /* @include zoo.js */
 
 /* @include hunt.js */
+
+/* @include flat.js */
 
 /* @include world.js */
 /* switch language: swap the fixed text, then redraw what is written by code */
@@ -234,79 +237,135 @@ $('lang').onclick = () => {
   drawHunt()
   pics()
   cardText()
-  stuckAt(stuck)
+  world?.flat && world.sync(wall.list)
+  noteWords()
   $('say').classList.remove('on')
 }
 speak()
-/* say so while the scene loads, and explain when it can't run. Wishes, forecasts and greetings work without it */
-let stuck = ''
-const STUCK = {
-  wait: ['Growing the tree\u2026', '许愿树长出来了，请等一等\u2026'],
-  slow: ['Still loading. The first visit takes longer on a slow connection.', '还在加载，第一次打开会比较慢。'],
-  gl: [
-    'This browser can\u2019t show the 3D tree right now. Restart the browser, turn on \u201cgraphics acceleration\u201d in its settings, or open this page in another browser. You can still hang and read wishes here.',
-    '这个浏览器暂时显示不了 3D 许愿树。请重开浏览器、在设置里打开“图形加速”，或换一个浏览器。你还是可以在这里挂心愿、看心愿。',
-  ],
-  net: [
-    'The 3D tree didn\u2019t finish loading. Check your connection or turn off your ad blocker for this page, then try again. You can still hang and read wishes here.',
-    '3D 许愿树没有加载完。请检查网络，或为这个网页关掉广告拦截，再试一次。你还是可以在这里挂心愿、看心愿。',
-  ],
+/* The picture shows first. The 3D takes over once it's ready. If it can't run, is too slow, or stops, the picture version carries on by itself, and that device goes straight to it for a week. ?3d=1 tries the 3D again */
+const query = new URLSearchParams(location.search)
+if (query.get('3d') === '1') {
+  mem.set('cny-flat', 0)
+  mem.set('cny-note3d', 0)
 }
-function stuckAt(k) {
-  stuck = k
-  const e = $('stuck'),
-    bad = k === 'gl' || k === 'net'
-  e.className = k ? (bad ? 'on bad' : 'on') : ''
-  if (k) e.firstElementChild.textContent = L(...STUCK[k])
-  document.body.classList.toggle('flat', bad)
-  if (bad) {
-    const i = new Image()
-    i.onload = () => {
-      if (stuck === k) $('stage').classList.add('still', 'on')
-    }
-    i.src = 'tree.jpg'
-  } else $('stage').classList.remove('still')
+const isPhone = Math.min(screen.width, screen.height) < 700
+function noteWords() {
+  const n = $('note3d'),
+    open = !$('how3d').hidden
+  n.children[0].textContent = L(
+    isPhone ? 'This phone can\u2019t show the 3D tree' : 'This browser can\u2019t show the 3D tree',
+    isPhone ? '这台手机显示不了 3D 许愿树' : '这个浏览器显示不了 3D 许愿树',
+  )
+  n.children[1].textContent = L(
+    'So here is the picture version. You can still hang wishes, read them, set off fireworks and find the animals.',
+    '所以给你看图片版。你还是可以挂心愿、看心愿、放烟花、找生肖。',
+  )
+  $('best').textContent = isPhone
+    ? L(
+        'The full version has a hidden surprise, and it\u2019s best on a computer.',
+        '完整版还有藏起来的惊喜，用电脑看最好。',
+      )
+    : L('The 3D version has a hidden surprise too, so it\u2019s worth a try.', '3D 版还有藏起来的惊喜，值得一试。')
+  $('how3').textContent = open ? L('Try 3D again', '再试 3D') : L('How to turn on 3D', '怎样打开 3D')
+  $('how3d').replaceChildren(
+    ...L(
+      isPhone
+        ? [
+            'Close your other apps, or restart the phone.',
+            'Open this page in the Chrome browser, and update it if you can.',
+            'Come back here and press Try 3D again.',
+          ]
+        : [
+            'In the browser\u2019s settings, search for \u201cgraphics acceleration\u201d and turn it on.',
+            'Close the browser fully and open it again.',
+            'Come back here and press Try 3D again. If it still doesn\u2019t work, use another browser.',
+          ],
+      isPhone
+        ? ['关掉其他应用，或重启手机。', '用 Chrome 浏览器打开这个网页，能更新就先更新。', '回到这里，按“再试 3D”。']
+        : [
+            '在浏览器的设置里搜索“图形加速”，把它打开。',
+            '把浏览器完全关掉，再重新打开。',
+            '回到这里，按“再试 3D”。还是不行的话，换一个浏览器。',
+          ],
+    ).map((t) => el('li', '', t)),
+  )
 }
-$('stuck').lastElementChild.onclick = () => location.reload()
-const can3d = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
+$('ok3d').onclick = () => {
+  $('note3d').hidden = true
+  mem.set('cny-note3d', 1)
+}
+$('how3').onclick = () => {
+  if ($('how3d').hidden) {
+    $('how3d').hidden = false
+    $('best').hidden = true
+    noteWords()
+  } else {
+    const u = new URL(location.href)
+    u.searchParams.set('3d', '1')
+    u.hash = ''
+    location.href = u.href
   }
 }
+function tell3d() {
+  if (mem.get('cny-note3d', 0) || query.get('3d') === '0') return
+  noteWords()
+  setTimeout(
+    () => {
+      if (world?.flat) $('note3d').hidden = false
+    },
+    document.querySelector('dialog[open]') ? 0 : 1200,
+  )
+}
+function goFlat(why, keep) {
+  if (world?.flat) return
+  const w = world
+  world = flatWorld(why)
+  if (keep) mem.set('cny-flat', Date.now())
+  w?.stop()
+  world.sync(wall.list)
+  if (cheer) celebrate()
+  if (why !== LATE) tell3d()
+}
+const LATE = 'the 3D is still loading'
 function start(d) {
-  const t1 = setTimeout(stuckAt, 900, 'wait'),
-    t2 = setTimeout(stuckAt, 15000, 'slow'),
-    calm = () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-    }
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
+  if (query.get('3d') === '0' || Date.now() - mem.get('cny-flat', 0) < 6048e5) return goFlat('chosen for this device')
+  const wait = setTimeout(goFlat, 7000, LATE)
   build()
     .then((w) => {
-      world = self.river = w
-      w.sync(wall.list)
-      $('stage').classList.add('on')
-      if (cheer) celebrate()
-      calm()
-      stuckAt('')
-      let lost
-      const cv = w.gl.domElement
-      cv.addEventListener('webglcontextlost', () => {
-        lost = setTimeout(stuckAt, 3000, 'gl')
-      })
-      cv.addEventListener('webglcontextrestored', () => {
-        clearTimeout(lost)
-        stuckAt('')
-      })
+      clearTimeout(wait)
+      const swap = () => {
+        if (world?.flat && (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className)))
+          return setTimeout(swap, 800)
+        world?.end?.()
+        $('note3d').hidden = true
+        world = self.river = w
+        if (isPhone && !mem.get('cny-tip', 0)) {
+          mem.set('cny-tip', 1)
+          setTimeout(() => {
+            if (!document.querySelector('dialog[open]'))
+              say(L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'), 4500)
+          }, 3500)
+        }
+        w.sync(wall.list)
+        $('stage').classList.add('on')
+        setTimeout(() => {
+          if (!world.flat) pic.classList.remove('on')
+        }, 1500)
+        if (cheer) celebrate()
+        w.gl.domElement.addEventListener('webglcontextlost', () => {
+          if (!w.gone) setTimeout(goFlat, 60, 'the 3D stopped', true)
+        })
+        if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
+      }
+      swap()
     })
     .catch((e) => {
-      console.error(e)
-      calm()
+      console.warn(e)
+      clearTimeout(wait)
       $('stage').querySelector('canvas')?.remove()
-      stuckAt(can3d() ? 'net' : 'gl')
+      world?.flat ? tell3d() : goFlat(e?.message || 'no 3D')
     })
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))

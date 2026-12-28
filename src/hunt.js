@@ -69,6 +69,7 @@ $('fmore').onclick = () => world?.leave()
 $('hunt').onclick = () => {
   if (found.size === 12) {
     world?.party(6)
+    if (world?.flat) return say(L('All twelve found! 恭喜发财!', '十二生肖到齐，恭喜发财！'), 4000)
     return say(
       L(
         'All twelve found! Now tap the three goats and set them on fire.',

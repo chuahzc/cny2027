@@ -32,8 +32,11 @@ html:lang(zh-Hans) :is(h3,.lead .how,.ages b,.mon b){font-family:inherit;font-we
 html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) #say{font-size:26px}html:lang(zh-Hans) .lead .how{font-size:20px;line-height:1.5}html:lang(zh-Hans) .body h3{font-size:21px}html:lang(zh-Hans) .ages b{font-size:20px}html:lang(zh-Hans) .mon b{font-size:18px}
 #stage{position:fixed;inset:0;touch-action:none;opacity:0;transition:opacity 1.2s}
 #stage.on{opacity:1}
-#stage.still{background:url(tree.jpg) 68% 50%/cover}.flat #hunt,.flat #count span{display:none!important}
-#stuck{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);width:min(400px,86vw);text-align:center;font-size:19px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 10px #051624}#stuck.on{opacity:1}#stuck .btn{display:none;margin-top:14px}#stuck.bad{background:#0a2a3cf0;box-shadow:inset 0 0 0 1px #e0a94588;border-radius:12px;padding:20px 20px 22px;text-shadow:none}#stuck.bad .btn{display:inline-flex;pointer-events:auto}.reading #stuck,.throwing #stuck{opacity:0}
+/* the picture of the tree: seen while the 3D loads, and kept where the 3D can't run */
+#pic{position:fixed;background-size:100% 100%;opacity:0;transition:opacity .5s,transform .7s cubic-bezier(.3,.8,.3,1)}#pic.on,.flat #pic{opacity:1}.flat #stage{display:none}#spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}.flat #spark{display:block}
+.hang{position:absolute;margin-left:-23px;background-size:100% 100%;border-radius:3px;box-shadow:0 4px 10px #0004;transform-origin:50% -24px;animation:sway 4.2s ease-in-out infinite}.hang::before{content:'';position:absolute;left:50%;bottom:100%;height:24px;width:2px;margin-left:-1px;background:var(--gold)}.hang::after{content:'';position:absolute;inset:-6px}@keyframes sway{0%,100%{rotate:-3.500deg}50%{rotate:3.500deg}}
+#note3d{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:182px;width:min(420px,calc(100vw - 36px));max-height:calc(100dvh - 210px);overflow:auto;background:var(--celadon);color:var(--ink);border-radius:12px;padding:16px 18px 18px;box-shadow:0 16px 50px #02101ab0;font-size:17px;line-height:1.38}#note3d b{display:block;font:500 23px/1.150 Alegreya,var(--han),serif;margin-bottom:5px}#note3d p+p,#note3d ol{margin:8px 0 0}#note3d ol{padding-left:22px;display:grid;gap:6px}#note3d .acts{margin-top:14px;gap:10px}#note3d .btn{flex:1;min-height:46px;padding:0 12px;font-size:17px}#note3d .btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--ink)}.reading #note3d,.finding #note3d{display:none}@media(min-width:701px){#note3d{left:auto;right:88px;transform:none;bottom:36px}}
+#bigw{position:fixed;left:50%;top:44%;width:min(290px,72vw,46vh);aspect-ratio:.7;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.300,.4,1),opacity .2s;border-radius:8px;overflow:hidden;box-shadow:0 20px 60px #02101a;display:grid;align-content:center;padding:17% 12% 30%;text-align:center}#bigw.on{opacity:1;transform:translate(-50%,-50%)}#bigw canvas{position:absolute;inset:0;width:100%;height:100%}#bigw p{position:relative;font:500 clamp(20px,5.600vw,25px)/1.250 Alegreya,var(--han),serif;overflow-wrap:anywhere}#bigw b{position:relative;margin-top:12px;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 #stage canvas{display:block;width:100%;height:100%}
 #silk{position:fixed;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,#0000 1px 3px)}
 #ui{position:fixed;inset:0;pointer-events:none;padding:clamp(18px,4vh,44px) clamp(18px,4vw,60px) clamp(20px,4.500vh,44px);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .4s;background:linear-gradient(90deg,#05162499,#05162400 46%)}
@@ -47,16 +50,18 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 .by{margin:12px 0 0;font-size:15px;line-height:24px;text-shadow:0 1px 8px #051624,0 0 3px #051624}.by a{color:var(--silk);pointer-events:auto;display:inline-block;text-underline-offset:3px}.by .own{margin-left:14px;color:#ffd98a}
 .btn{min-height:50px;padding:0 24px;border-radius:8px;font-weight:700;font-size:18px;background:var(--red);color:#fff7e2;display:inline-flex;align-items:center;justify-content:center}
 .btn.line{background:#0a2a3ccc;box-shadow:inset 0 0 0 1.500px var(--gold)}
-#sound{position:fixed;right:18px;top:18px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}
-#lang{position:fixed;right:18px;top:74px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;color:var(--gold);font-weight:700;font-size:17px;line-height:1;pointer-events:auto}#greetb{position:fixed;right:18px;top:130px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}#greetb svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}.epic #ui,.epic #sound,.epic #greetb,.epic #lang{opacity:0;pointer-events:none}.epic #ui button{pointer-events:none}
+#music,#sound{position:fixed;right:18px;top:18px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}#sound{top:74px}
+#lang{position:fixed;right:18px;top:130px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;color:var(--gold);font-weight:700;font-size:17px;line-height:1;pointer-events:auto}#greetb{position:fixed;right:18px;top:186px;width:46px;height:46px;border-radius:8px;background:#0a2a3ccc;display:grid;place-items:center;pointer-events:auto}#greetb svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}.epic #ui,.epic #music,.epic #sound,.epic #greetb,.epic #lang{opacity:0;pointer-events:none}.epic #ui button{pointer-events:none}
 #epic{position:fixed;inset:0;pointer-events:none;visibility:hidden}.epic #epic{visibility:visible}#epic::before,#epic::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#02070c;transition:transform .5s}#epic::before{top:0;transform:translateY(-100%)}#epic::after{bottom:0;transform:translateY(100%)}.epic #epic::before,.epic #epic::after{transform:none}
 #ebig{position:absolute;left:0;right:0;top:12vh;text-align:center;font:400 clamp(54px,13vmin,128px)/1.05 var(--han);color:#ffe08a;text-shadow:0 0 28px #ff5a18,0 3px 0 #8c1a0a,0 0 6px #5a0f05;animation:ebig .32s cubic-bezier(.2,1.6,.4,1)}@keyframes ebig{from{transform:scale(2.2);opacity:0}}
 #esub{position:absolute;left:16px;right:16px;bottom:11.500vh;z-index:1;text-align:center;font:500 clamp(21px,3.400vmin,32px)/1.250 Alegreya,var(--han),serif;text-shadow:0 1px 10px #000,0 0 4px #000}
 #eskip{position:absolute;right:16px;bottom:calc(4.500vh - 22px);z-index:1;min-height:44px;padding:0 14px;font-size:16px;color:#d9e4e0;pointer-events:auto}#flash{position:fixed;inset:0;background:radial-gradient(circle at 46% 42%,#fffdf0,#ffd98a 60%,#ff9a3c);opacity:0;pointer-events:none}
 .throwing #greetb,.reading #greetb,.finding #greetb,.throwing #lang,.reading #lang,.finding #lang{opacity:0;pointer-events:none}
-#sound svg{width:22px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
-#sound .mu,#sound .no{display:none}#sound[data-mode="2"]{background:var(--gold)}#sound[data-mode="2"] svg{stroke:var(--ink)}#sound[data-mode="2"] .mu{display:inline}#sound[data-mode="2"] .sp{display:none}#sound[data-mode="0"] .no{display:inline}#sound[data-mode="0"] .wv{display:none}
-.throwing #ui,.throwing #sound{opacity:0;pointer-events:none}.throwing #ui button{pointer-events:none}
+:is(#music,#sound) svg{width:24px;fill:none;stroke:var(--gold);stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+:is(#music,#sound)[aria-pressed=true]{background:var(--gold)}:is(#music,#sound)[aria-pressed=true] svg{stroke:var(--ink)}[aria-pressed=true] .no,[aria-pressed=false] .wv{display:none}
+/* until someone has used it, the music button blinks for the first half minute */
+#music.ask{box-shadow:0 0 0 2px var(--gold);animation:ask 1.6s ease-in-out 18}@keyframes ask{50%{background:var(--gold);box-shadow:0 0 0 9px #e0b56238}}#music.ask svg{animation:askicon 1.6s ease-in-out 18}@keyframes askicon{50%{stroke:var(--ink)}}
+.throwing #ui,.throwing #music,.throwing #sound{opacity:0;pointer-events:none}.throwing #ui button{pointer-events:none}
 #slip{position:fixed;left:0;top:0;max-width:min(270px,70vw);background:var(--red);color:#fff3d2;padding:9px 16px 10px;border-radius:4px;font:500 21px/1.22 Alegreya,var(--han),serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:0 8px 24px #04121c80}
 #slip.on{opacity:1}#slip b{display:block;font:500 16px/1.300 'Alegreya Sans',sans-serif;color:#ffd98a;margin-top:3px}
 .hud{position:fixed;left:0;right:0;display:none;flex-direction:column;align-items:center;gap:12px;padding:0 16px;text-align:center;pointer-events:none}
@@ -81,9 +86,9 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
 }
 @media(max-height:520px){.scroll4,.head p{display:none}}
 </style>
+<div id="pic"><div id="hangs"></div></div><canvas id="spark" aria-hidden="true"></canvas>
 <div id="stage" role="img" aria-label="A blossom tree on a riverbank at night with red packets in its branches, zodiac animals hiding around it, a full moon and ink-wash hills" data-zha="夜里河边的一棵花树，枝上挂着红包，十二生肖藏在四周，天上有满月，远处是水墨山水"></div>
 <div id="silk"></div>
-<div id="stuck" role="status"><p></p><button class="btn" data-zh="再试一次">Try again</button></div>
 <main id="ui">
  <div class="head"><div class="scroll4" lang="zh" aria-hidden="true">羊年大吉<span class="seal">丁未</span></div>
   <div><h1 data-zh="新春快乐">Happy Year of the Goat</h1><p id="count"></p><button id="hunt"><span id="hz" class="hz" lang="zh" aria-hidden="true"></span><span id="hn"></span></button></div></div>
@@ -91,13 +96,15 @@ html:lang(zh-Hans) .head h1{font-size:clamp(42px,5.4vw,72px)}html:lang(zh-Hans) 
   <p class="by"><span data-zh="灵感来自 ">Inspired by </span><a href="https://github.com/friedbeef1/christmas-globe" target="_blank" rel="noopener">Little Lights</a><span data-zh="，作者 James Yeang"> by James Yeang</span> <a href="https://github.com/chuahzc/cny2027#make-your-own" target="_blank" rel="noopener" class="own" data-zh="自己做一个">Make your own</a></p></div>
 </main>
 <button id="lang" lang="zh">中文</button>
-<button id="sound" data-mode="1"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sp"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wv" d="M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="no" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></g><path class="mu" d="M9 18V5l11-2v13M9 18a3 2.500 0 1 1-6 0 3 2.500 0 1 1 6 0M20 16a3 2.500 0 1 1-6 0 3 2.500 0 1 1 6 0"/></svg></button>
+<button id="music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10-2v11.500M9 17.500a2.700 2.300 0 1 1-5.400 0 2.700 2.300 0 1 1 5.400 0M19 15.500a2.700 2.300 0 1 1-5.400 0 2.700 2.300 0 1 1 5.400 0"/><path class="no" d="M3.500 3.500l17 17"/></svg></button>
+<button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wv" d="M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="no" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
 <button id="greetb" aria-label="Send someone a greeting" title="Send someone a greeting" data-zha="送祝福给朋友"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2"/><path d="M5 7c3.500 4 10.500 4 14 0"/><circle cx="12" cy="10" r="1.600"/></svg></button>
 <div id="hold" class="hud"><p data-zh="往上一甩，抛上树！">Flick it up into the tree</p><div><button class="btn line" id="forme" data-zh="帮我抛">Throw it for me</button><button class="btn line" id="back" data-zh="放回去">Put it back</button></div></div>
 <div id="foundit" class="hud"><p id="fname"></p><p id="hz2" class="hz" lang="zh" aria-hidden="true"></p><p id="fsub"></p><div><button class="btn line" id="fmore" data-zh="继续找">Keep looking</button><button class="btn" id="fsign"></button></div></div>
 <div id="reader" class="hud"><div><button class="btn line" id="prev" data-zh="上一个">Previous</button><button class="btn line" id="next" data-zh="下一个">Next</button><button class="btn line" id="all" data-zh="全部心愿">All wishes</button><button class="btn" id="done" data-zh="完成">Done</button></div></div>
 <div id="flash"></div><div id="epic"><p id="ebig" lang="zh"></p><p id="esub" role="status"></p><button id="eskip" data-zh="跳过">Skip</button></div>
-<div id="slip"><span></span><b></b></div><p id="say" role="status"></p>
+<section id="note3d" role="status" hidden><b></b><p></p><p id="best"></p><ol id="how3d" hidden></ol><div class="acts"><button class="btn line" id="how3" ></button><button class="btn" id="ok3d" data-zh="好的">OK</button></div></section>
+<div id="bigw"><canvas aria-hidden="true"></canvas><p></p><b></b></div><div id="slip"><span></span><b></b></div><p id="say" role="status"></p>
 
 <style>
 dialog{border:0;padding:0;background:none;color:var(--ink);max-width:none;max-height:none}
@@ -2689,11 +2696,15 @@ function say(t, ms = 3200) {
 const sfx = (() => {
   let ac,
     out,
+    tuneOut,
+    skyOut,
     timer,
     on = false,
     beat = 0,
     when = 0
   const bank = {}
+  /* how loud each part is, from 0 to 1 */
+  const LOUD = { music: 0.5, fireworks: 0.75, rest: 1 }
   const tune = [
     76, 79, 81, 79, 76, 74, 72, 0, 74, 76, 79, 76, 74, 0, 0, 0, 81, 84, 81, 79, 76, 79, 81, 0, 79, 76, 74, 76, 72, 0, 0,
     0, 67, 72, 74, 76, 79, 0, 76, 74, 72, 74, 76, 79, 81, 0, 0, 0, 84, 81, 79, 81, 76, 0, 79, 76, 74, 72, 74, 76, 72, 0,
@@ -2705,26 +2716,37 @@ const sfx = (() => {
     const C = self.AudioContext || self.webkitAudioContext
     if (!C) return false
     ac = new C()
-    out = ac.createGain()
-    out.gain.value = 0.55
     const len = ac.sampleRate * 1.8,
       ir = ac.createBuffer(2, len, ac.sampleRate)
     for (let c = 0; c < 2; c++) {
       const d = ir.getChannelData(c)
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2)
     }
-    const rv = ac.createConvolver(),
-      wet = ac.createGain()
-    rv.buffer = ir
-    wet.gain.value = 0.22
-    const cap = ac.createDynamicsCompressor()
-    cap.threshold.value = -14
-    cap.ratio.value = 8
-    out.connect(cap)
-    out.connect(rv)
-    rv.connect(wet)
-    wet.connect(cap)
-    cap.connect(ac.destination)
+    /* each part has its own echo and limiter, with its volume after them, so half volume really is half */
+    const part = (v) => {
+      const g = ac.createGain(),
+        rv = ac.createConvolver(),
+        wet = ac.createGain(),
+        cap = ac.createDynamicsCompressor(),
+        vol = ac.createGain()
+      g.gain.value = 0.55
+      rv.buffer = ir
+      wet.gain.value = 0.22
+      cap.threshold.value = -14
+      cap.ratio.value = 8
+      vol.gain.value = v
+      g.connect(cap)
+      g.connect(rv)
+      rv.connect(wet)
+      wet.connect(cap)
+      cap.connect(vol)
+      vol.connect(ac.destination)
+      g.vol = vol.gain
+      return g
+    }
+    out = part(LOUD.rest)
+    tuneOut = part(LOUD.music)
+    skyOut = part(LOUD.fireworks)
     return true
   }
   function string(m) {
@@ -2745,13 +2767,13 @@ const sfx = (() => {
     for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / 4000)
     return (bank[m] = b)
   }
-  function pluck(m, t, v) {
+  function pluck(m, t, v, to = out) {
     const s = ac.createBufferSource(),
       g = ac.createGain()
     s.buffer = string(m)
     g.gain.value = v
     s.connect(g)
-    g.connect(out)
+    g.connect(to)
     s.start(t)
   }
   /* one stretch of noise, made once and reused */
@@ -2875,14 +2897,14 @@ const sfx = (() => {
     }
     return shells[k]
   }
-  function burstAt(t, v, gold) {
+  function burstAt(t, v, gold, to = out) {
     const s = ac.createBufferSource(),
       g = ac.createGain()
     s.buffer = pick(gold ? 3 : raw[1] && raw[2] ? Math.floor(Math.random() * 3) : 0)
     s.playbackRate.value = 0.86 + Math.random() * 0.3
     g.gain.value = v * 1.5
     s.connect(g)
-    g.connect(out)
+    g.connect(to)
     s.start(t)
   }
   /* noise that grows instead of fading */
@@ -2910,56 +2932,62 @@ const sfx = (() => {
     if (when < ac.currentTime) when = ac.currentTime + 0.08
     while (when < ac.currentTime + 0.5) {
       const m = tune[beat % tune.length]
-      if (m) pluck(m, when + Math.random() * 0.012, 0.5)
-      if (m && beat % 8 === 4) pluck(m - 12, when + 0.02, 0.2)
-      if (beat % 8 === 0) pluck(bass[(beat / 8) % bass.length], when, 0.5)
-      if (beat % 8 === 4) pluck(bass[Math.floor(beat / 8) % bass.length] + 7, when, 0.22)
+      if (m) pluck(m, when + Math.random() * 0.012, 0.5, tuneOut)
+      if (m && beat % 8 === 4) pluck(m - 12, when + 0.02, 0.2, tuneOut)
+      if (beat % 8 === 0) pluck(bass[(beat / 8) % bass.length], when, 0.5, tuneOut)
+      if (beat % 8 === 4) pluck(bass[Math.floor(beat / 8) % bass.length] + 7, when, 0.22, tuneOut)
       beat++
       when += 0.33
     }
   }
-  /* 0 silent, 1 sounds only, 2 sounds and music. A browser allows sound only after the first tap */
-  let mode = 1,
+  /* two switches: music starts off, sound effects start on. A browser allows sound only after the first tap */
+  let music = mem.get('cny-music', false) === true,
+    fx = mem.get('cny-fx', true) !== false,
     woke = false
-  const names = () =>
-    L(
-      ['Sound is off', 'Sounds on, music off', 'Sounds and music on'],
-      ['声音已关闭', '有音效，没音乐', '音效和音乐都开着'],
-    )
   const run = () => {
     clearInterval(timer)
-    if (mode === 2 && woke && !document.hidden) {
+    if (music && woke && !document.hidden) {
       when = 0
       timer = setInterval(tick, 150)
       tick()
     }
   }
   function show() {
-    const b = $('sound')
-    b.dataset.mode = mode
-    b.setAttribute('aria-label', names()[mode] + L('. Tap to change', '，点一下切换'))
+    for (const [id, is, a, b] of [
+      ['music', music, L('Music', '音乐'), L('music', '音乐')],
+      ['sound', fx, L('Sound effects', '音效'), L('sound effects', '音效')],
+    ]) {
+      const e = $(id)
+      e.setAttribute('aria-pressed', is)
+      e.setAttribute('aria-label', a)
+      e.title = L(`Turn ${is ? 'off' : 'on'} ${b}`, (is ? '关掉' : '打开') + b)
+    }
   }
   function wakeUp() {
-    if (mode === 0) return
+    if (!music && !fx) return
     if (!boot()) return
     if (ac.state !== 'running') ac.resume()
     if (!woke) {
       woke = true
-      on = true
+      on = fx
       run()
     }
   }
   for (const e of ['pointerup', 'touchend', 'click', 'keydown'])
     addEventListener(e, wakeUp, { passive: true, capture: true })
-  function set(m) {
-    mode = m
-    mem.set('cny-sound', m)
-    on = m > 0
+  function changed() {
     show()
-    if (m) wakeUp()
+    if (music || fx) wakeUp()
+    on = fx && woke
     if (ac) {
-      on = m > 0
-      m ? ac.resume() : ac.suspend()
+      tuneOut.vol.setTargetAtTime(music ? LOUD.music : 0, ac.currentTime, 0.06)
+      for (const p of [out, skyOut])
+        p.vol.setTargetAtTime(fx ? (p === out ? LOUD.rest : LOUD.fireworks) : 0, ac.currentTime, 0.04)
+      music || fx
+        ? ac.resume()
+        : setTimeout(() => {
+            if (!music && !fx) ac.suspend()
+          }, 350)
     }
     run()
   }
@@ -2968,14 +2996,13 @@ const sfx = (() => {
     if (document.hidden) {
       clearInterval(timer)
       ac.suspend()
-    } else if (mode) {
+    } else if (music || fx) {
       ac.resume()
       run()
     }
   })
-  mode = mem.get('cny-sound', 1)
-  if (![0, 1, 2].includes(mode)) mode = 1
   show()
+  if (mem.get('cny-music', null) === null) $('music').classList.add('ask')
   const live =
     (f) =>
     (...a) => {
@@ -2983,9 +3010,19 @@ const sfx = (() => {
     }
   return {
     show,
-    flip: () => {
-      set((mode + 1) % 3)
-      say(names()[mode] + L('.', '。'), 1600)
+    flipMusic() {
+      music = !music
+      mem.set('cny-music', music)
+      $('music').classList.remove('ask')
+      changed()
+      say(music ? L('Music on.', '音乐已打开。') : L('Music off.', '音乐已关掉。'), 1600)
+    },
+    flipSound() {
+      fx = !fx
+      mem.set('cny-fx', fx)
+      changed()
+      if (fx) this.chime()
+      say(fx ? L('Sound effects on.', '音效已打开。') : L('Sound effects off.', '音效已关掉。'), 1600)
     },
     chime: live((t) => [72, 76, 79, 84].forEach((m, i) => pluck(m, t + i * 0.06, 0.3))),
     whoosh: live((t) => noise(t, 0.45, 900, 0.22, 'bandpass')),
@@ -3011,7 +3048,7 @@ const sfx = (() => {
       tone(t, 420, 1500, 0.85, v * 0.07)
       noise(t, 0.9, 1400, v * 0.09, 'bandpass', 3, 3600)
     }),
-    pop: live((t, v = 0.4, gold) => burstAt(t, v, gold)),
+    pop: live((t, v = 0.4, gold) => burstAt(t, v, gold, skyOut)),
     boom: live((t) => {
       noise(t, 0.7, 260, 0.55)
       noise(t + 0.12, 0.9, 5200, 0.05, 'highpass')
@@ -3175,7 +3212,8 @@ const sfx = (() => {
   }
 })()
 
-$('sound').onclick = sfx.flip
+$('music').onclick = () => sfx.flipMusic()
+$('sound').onclick = () => sfx.flipSound()
 /* three quick taps on the red seal show how fast the page is running */
 {
   let n = 0,
@@ -4682,6 +4720,7 @@ $('fmore').onclick = () => world?.leave()
 $('hunt').onclick = () => {
   if (found.size === 12) {
     world?.party(6)
+    if (world?.flat) return say(L('All twelve found! 恭喜发财!', '十二生肖到齐，恭喜发财！'), 4000)
     return say(
       L(
         'All twelve found! Now tap the three goats and set them on fire.',
@@ -4695,6 +4734,366 @@ $('hunt').onclick = () => {
   say(L(HINT, HINTZH)[tip], 5200)
 }
 drawHunt()
+
+
+/* ---------- the picture version: for phones and browsers that can't run the 3D, and while the 3D is still loading. Same buttons, same wishes, no settings to change ---------- */
+/* where wishes hang and animals sit in the two pictures, as a share of the width and height */
+const PICS = {
+  wide: {
+    src: 'tree.jpg',
+    w: 1600,
+    h: 1000,
+    spots: [
+      [0.518, 0.369],
+      [0.666, 0.405],
+      [0.598, 0.229],
+      [0.733, 0.232],
+      [0.567, 0.039],
+      [0.811, 0.094],
+      [0.739, -0.026],
+      [0.548, 0.505],
+      [0.825, 0.222],
+      [0.361, 0.327],
+      [0.73, 0.462],
+      [0.881, 0.179],
+      [0.997, 0.182],
+      [0.481, 0.194],
+      [0.781, 0.438],
+      [0.421, 0.144],
+      [0.643, 0.086],
+      [0.898, 0.323],
+      [0.662, 0.267],
+      [0.464, 0.424],
+      [0.39, 0.335],
+      [0.6, 0.29],
+      [0.79, 0.2],
+      [0.86, 0.29],
+      [0.925, 0.42],
+      [0.695, 0.25],
+      [0.945, 0.27],
+    ],
+    zoo: [
+      [0.629, 0.767],
+      [0.327, 0.763],
+      [0.516, 0.244],
+      [0.341, 0.204],
+      [0.291, 0.504],
+      [0.846, 0.444],
+      [0.728, 0.9],
+      [0.515, 0.756],
+      [0.611, 0.217],
+      [0.682, 0.163],
+      [0.578, 0.833],
+      [0.464, 0.826],
+    ],
+  },
+  tall: {
+    src: 'tree-tall.jpg',
+    w: 900,
+    h: 1800,
+    spots: [
+      [0.135, 0.437],
+      [0.496, 0.467],
+      [0.11, 0.291],
+      [0.669, 0.33],
+      [0.848, 0.22],
+      [0.197, 0.551],
+      [0.906, 0.326],
+      [0.526, 0.271],
+      [0.682, 0.232],
+      [0.709, 0.445],
+      [0.353, 0.359],
+      [0.602, 0.444],
+      [0.797, 0.328],
+      [0.493, 0.38],
+      [0.244, 0.366],
+    ],
+    zoo: [
+      [0.337, 0.705],
+      [0.48, 0.651],
+      [0.252, 0.357],
+      [0.154, 0.308],
+      [0.237, 0.574],
+      [0.897, 0.536],
+      [0.441, 0.787],
+      [0.208, 0.724],
+      [0.407, 0.302],
+      [0.615, 0.223],
+      [0.218, 0.758],
+      [0.136, 0.702],
+    ],
+  },
+}
+const pic = $('pic')
+let shot = null,
+  picOn = false
+function layPic() {
+  const W = innerWidth,
+    H = innerHeight,
+    next = W / H < 0.8 ? PICS.tall : PICS.wide
+  if (next !== shot) {
+    shot = next
+    const i = new Image(),
+      is = next
+    i.onload = () => {
+      if (shot === is) {
+        pic.style.backgroundImage = `url(${is.src})`
+        pic.classList.add('on')
+        picOn = true
+      }
+    }
+    i.src = is.src
+  }
+  const k = Math.max(W / shot.w, H / shot.h)
+  pic.style.width = shot.w * k + 'px'
+  pic.style.height = shot.h * k + 'px'
+  pic.style.left = (W - shot.w * k) / 2 + 'px'
+  pic.style.top = (H - shot.h * k) / 2 + 'px'
+}
+layPic()
+addEventListener('resize', layPic)
+function flatWorld(why) {
+  const box = $('hangs'),
+    cv = $('spark'),
+    c = cv.getContext('2d'),
+    card = $('bigw'),
+    TAU = Math.PI * 2,
+    rnd = (a, b) => a + Math.random() * (b - a)
+  let list = [],
+    over = false,
+    dots = [],
+    soon = [],
+    W,
+    H,
+    last = 0,
+    next = 2,
+    k = 1
+  const at = (x, y) => [pic.offsetLeft + x * pic.offsetWidth, pic.offsetTop + y * pic.offsetHeight]
+  const size = () => {
+    W = innerWidth
+    H = innerHeight
+    k = Math.min(1.5, devicePixelRatio || 1)
+    cv.width = W * k
+    cv.height = H * k
+    hang()
+  }
+  function hang() {
+    const taken = [...document.querySelectorAll('.head,.foot,#music,#sound,#lang,#greetb')].map((e) =>
+        e.getBoundingClientRect(),
+      ),
+      w = W < 700 ? 36 : 46,
+      h = w * 1.45
+    const free = shot.spots
+      .map(([x, y]) => at(x, y))
+      .filter(
+        ([x, y]) =>
+          x > w &&
+          x < W - w &&
+          y > 20 &&
+          y + h < H - 20 &&
+          !taken.some((r) => x + w / 2 > r.left && x - w / 2 < r.right && y + h > r.top && y < r.bottom),
+      )
+      .reduce(
+        (a, p) => (a.some((q) => Math.abs(q[0] - p[0]) < w * 1.15 && Math.abs(q[1] - p[1]) < h * 1.1) ? a : [...a, p]),
+        [],
+      )
+    box.replaceChildren(
+      ...list.slice(0, free.length).map((q, i) => {
+        const b = el('button', 'hang'),
+          [x, y] = free[i]
+        b.style.cssText = `left:${x - pic.offsetLeft}px;top:${y - pic.offsetTop}px;width:${w}px;height:${h}px;background-image:url(${thumbs[designOf(q)]});animation-delay:${-i * 0.7}s`
+        b.dataset.id = q.id
+        b.setAttribute('aria-label', q.text + (q.name ? ', ' + q.name : ''))
+        return b
+      }),
+    )
+  }
+  const burst = (x, y, v = 0.4) => {
+    const hue = [42, 8, 335, 160, 200, 28][(Math.random() * 6) | 0],
+      n = W < 700 ? 46 : 70,
+      big = rnd(0.8, 1.25) * Math.min(W, 900) * 0.0022
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU,
+        p = rnd(0.55, 1) * big * 60
+      dots.push({ x, y, vx: Math.cos(a) * p, vy: Math.sin(a) * p, t: 0, d: rnd(1, 1.7), hue: hue + rnd(-12, 12) })
+    }
+    sfx.pop(v, hue === 42)
+  }
+  const petals = still
+    ? []
+    : Array.from({ length: W < 700 ? 16 : 26 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        v: rnd(0.03, 0.07),
+        a: rnd(0, 6),
+        r: rnd(2.5, 4.5),
+      }))
+  function loop(now) {
+    if (over) return
+    requestAnimationFrame(loop)
+    if (document.hidden || now - last < 30) return
+    const dt = Math.min(0.06, (now - last) / 1000)
+    last = now
+    c.setTransform(k, 0, 0, k, 0, 0)
+    c.clearRect(0, 0, W, H)
+    const t = now / 1000
+    c.fillStyle = '#ffc3d2'
+    for (const p of petals) {
+      p.y += p.v * dt
+      p.x -= p.v * 0.6 * dt
+      if (p.y > 1.02 || p.x < -0.02) {
+        p.y = -0.02
+        p.x = rnd(0.2, 1.2)
+      }
+      p.a += dt * 2
+      c.globalAlpha = 0.8
+      c.beginPath()
+      c.ellipse(p.x * W + Math.sin(t + p.r) * 14, p.y * H, p.r, p.r * (0.4 + 0.3 * Math.sin(p.a)), p.a, 0, TAU)
+      c.fill()
+    }
+    if (!still && (next -= dt) < 0 && !document.querySelector('dialog[open]')) {
+      next = rnd(3, 6)
+      burst(rnd(0.08, 0.6) * W, rnd(0.1, 0.34) * H, 0.3)
+    }
+    soon = soon.filter((s) => (s.t -= dt) > 0 || (burst(s.x, s.y, 0.5), false))
+    c.lineCap = 'round'
+    dots = dots.filter((d) => {
+      d.t += dt
+      const u = d.t / d.d
+      if (u >= 1) return false
+      const f = Math.exp(-dt * 1.9)
+      d.vx *= f
+      d.vy = d.vy * f + 34 * dt
+      d.x += d.vx * dt
+      d.y += d.vy * dt
+      c.globalAlpha = (1 - u) ** 1.2
+      c.strokeStyle = `hsl(${d.hue} 100% ${78 - u * 20}%)`
+      c.lineWidth = 2.4
+      c.beginPath()
+      c.moveTo(d.x, d.y)
+      c.lineTo(d.x - d.vx * 0.06, d.y - d.vy * 0.06)
+      c.stroke()
+      return true
+    })
+    c.globalAlpha = 1
+  }
+  const tap = (e) => {
+    const b = e.target.closest('.hang')
+    if (b) {
+      const w = list.find((q) => String(q.id) === b.dataset.id)
+      return w && openWish(w.id)
+    }
+    if (document.body.classList.contains('reading')) return me.blur()
+    if (document.body.classList.contains('finding')) return me.leave()
+    let best = -1,
+      far = W < 700 ? 34 : 44
+    shot.zoo.forEach(([x, y], i) => {
+      const p = at(x, y),
+        d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY)
+      if (d < far) {
+        far = d
+        best = i
+      }
+    })
+    if (best >= 0) return findAnimal(best)
+    burst(e.clientX, Math.min(e.clientY, H * 0.6))
+  }
+  const onsize = () => {
+    layPic()
+    size()
+  }
+  const me = {
+    flat: true,
+    speed: () => word('Picture version: ', '图片版：') + why,
+    sync(l) {
+      list = l
+      hang()
+    },
+    pick() {},
+    drop() {},
+    look(id, w) {
+      me.leave()
+      const i = designOf(w),
+        v = card.firstElementChild
+      v.width = 420
+      v.height = 600
+      drawPacket(v.getContext('2d'), 420, 600, i, true)
+      card.style.color = PACKETS[i].t
+      card.children[1].textContent = w.text
+      card.children[2].textContent = w.name || ''
+      card.classList.add('on')
+      document.body.classList.add('reading')
+    },
+    blur() {
+      card.classList.remove('on')
+      document.body.classList.remove('reading')
+    },
+    visit(i) {
+      me.blur()
+      const [x, y] = shot.zoo[i],
+        p = at(x, y)
+      pic.style.transformOrigin = `${x * 100}% ${y * 100}%`
+      pic.style.transform = `translate(${W / 2 - p[0]}px,${H * 0.42 - p[1]}px) scale(2.6)`
+      document.body.classList.add('finding')
+    },
+    leave() {
+      pic.style.transform = ''
+      document.body.classList.remove('finding')
+    },
+    party(n) {
+      for (let i = 0; i < n; i++) soon.push({ t: 0.05 + i * 0.45, x: rnd(0.1, 0.8) * W, y: rnd(0.1, 0.42) * H })
+    },
+    async hold(w, save) {
+      const r = await save()
+      if (r !== true) return
+      me.sync(wall.list)
+      const b = [...box.children].find((e) => e.dataset.id === String(w.id))
+      sfx.whoosh()
+      if (b && !still) {
+        const q = b.getBoundingClientRect()
+        b.animate(
+          [
+            { transform: `translate(${W / 2 - q.left - q.width / 2}px,${H - q.top}px) rotate(-200deg) scale(2)` },
+            { transform: `translate(0,-24px) rotate(12deg) scale(1.1)`, offset: 0.8 },
+            { transform: 'none' },
+          ],
+          { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)' },
+        )
+      }
+      setTimeout(
+        () => {
+          sfx.chime()
+          me.party(5)
+          say(
+            w.wait
+              ? L('It caught! Everyone sees it once it\u2019s checked.', '挂住了！审核后大家就看得到。')
+              : L('It caught! Your wish is on the tree.', '挂住了！你的心愿在树上了。'),
+            4200,
+          )
+        },
+        still ? 0 : 900,
+      )
+    },
+    end() {
+      over = true
+      me.blur()
+      me.leave()
+      box.replaceChildren()
+      document.body.classList.remove('flat')
+      pic.removeEventListener('click', tap)
+      removeEventListener('resize', onsize)
+    },
+  }
+  document.body.classList.remove('throwing', 'holding', 'reading', 'finding', 'epic')
+  $('slip').classList.remove('on')
+  document.body.classList.add('flat')
+  pic.hidden = false
+  pic.addEventListener('click', tap)
+  addEventListener('resize', onsize)
+  size()
+  requestAnimationFrame(loop)
+  return me
+}
 
 
 /* ---------- the night: blue-green landscape, blossom tree, river ---------- */
@@ -8116,7 +8515,9 @@ function shoot(t) {
   let acc = 0,
     cnt = 0,
     busy = 0,
-    shownMs = 0
+    shownMs = 0,
+    poor = 0,
+    dead = false
   const wake = () => {
     busy = performance.now()
   }
@@ -8143,13 +8544,13 @@ function shoot(t) {
           setRatio()
           sizeUp()
           fr = Math.min(fr, 1)
-        }
+        } else if (ms > 90 && q >= lowest && ++poor > 2) api.slow?.()
       }
     }
     draw(Math.min(0.05, raw / 1000 || 0.016))
   }
   const go = () => {
-    const v = !document.hidden
+    const v = !document.hidden && !dead
     if (v && !run) {
       run = true
       last = performance.now()
@@ -8168,8 +8569,24 @@ function shoot(t) {
   gl.setRenderTarget(null)
   draw(0)
   go()
-  return {
+  const api = {
     gl,
+    stop() {
+      dead = true
+      run = false
+      api.slow = null
+      try {
+        gl.dispose()
+        gl.forceContextLoss()
+      } catch {}
+      gl.domElement.remove()
+    },
+    spots: () =>
+      hangP.map((h) => {
+        P.copy(h.k.at)
+        P.project(cam)
+        return [(P.x + 1) / 2, (1 - P.y) / 2]
+      }),
     fire: () => skyFire(0, 0.3),
     get quality() {
       return q
@@ -8227,6 +8644,7 @@ function shoot(t) {
       draw(dt)
     },
   }
+  return api
 }
 
 /* switch language: swap the fixed text, then redraw what is written by code */
@@ -8260,79 +8678,135 @@ $('lang').onclick = () => {
   drawHunt()
   pics()
   cardText()
-  stuckAt(stuck)
+  world?.flat && world.sync(wall.list)
+  noteWords()
   $('say').classList.remove('on')
 }
 speak()
-/* say so while the scene loads, and explain when it can't run. Wishes, forecasts and greetings work without it */
-let stuck = ''
-const STUCK = {
-  wait: ['Growing the tree\u2026', '许愿树长出来了，请等一等\u2026'],
-  slow: ['Still loading. The first visit takes longer on a slow connection.', '还在加载，第一次打开会比较慢。'],
-  gl: [
-    'This browser can\u2019t show the 3D tree right now. Restart the browser, turn on \u201cgraphics acceleration\u201d in its settings, or open this page in another browser. You can still hang and read wishes here.',
-    '这个浏览器暂时显示不了 3D 许愿树。请重开浏览器、在设置里打开“图形加速”，或换一个浏览器。你还是可以在这里挂心愿、看心愿。',
-  ],
-  net: [
-    'The 3D tree didn\u2019t finish loading. Check your connection or turn off your ad blocker for this page, then try again. You can still hang and read wishes here.',
-    '3D 许愿树没有加载完。请检查网络，或为这个网页关掉广告拦截，再试一次。你还是可以在这里挂心愿、看心愿。',
-  ],
+/* The picture shows first. The 3D takes over once it's ready. If it can't run, is too slow, or stops, the picture version carries on by itself, and that device goes straight to it for a week. ?3d=1 tries the 3D again */
+const query = new URLSearchParams(location.search)
+if (query.get('3d') === '1') {
+  mem.set('cny-flat', 0)
+  mem.set('cny-note3d', 0)
 }
-function stuckAt(k) {
-  stuck = k
-  const e = $('stuck'),
-    bad = k === 'gl' || k === 'net'
-  e.className = k ? (bad ? 'on bad' : 'on') : ''
-  if (k) e.firstElementChild.textContent = L(...STUCK[k])
-  document.body.classList.toggle('flat', bad)
-  if (bad) {
-    const i = new Image()
-    i.onload = () => {
-      if (stuck === k) $('stage').classList.add('still', 'on')
-    }
-    i.src = 'tree.jpg'
-  } else $('stage').classList.remove('still')
+const isPhone = Math.min(screen.width, screen.height) < 700
+function noteWords() {
+  const n = $('note3d'),
+    open = !$('how3d').hidden
+  n.children[0].textContent = L(
+    isPhone ? 'This phone can\u2019t show the 3D tree' : 'This browser can\u2019t show the 3D tree',
+    isPhone ? '这台手机显示不了 3D 许愿树' : '这个浏览器显示不了 3D 许愿树',
+  )
+  n.children[1].textContent = L(
+    'So here is the picture version. You can still hang wishes, read them, set off fireworks and find the animals.',
+    '所以给你看图片版。你还是可以挂心愿、看心愿、放烟花、找生肖。',
+  )
+  $('best').textContent = isPhone
+    ? L(
+        'The full version has a hidden surprise, and it\u2019s best on a computer.',
+        '完整版还有藏起来的惊喜，用电脑看最好。',
+      )
+    : L('The 3D version has a hidden surprise too, so it\u2019s worth a try.', '3D 版还有藏起来的惊喜，值得一试。')
+  $('how3').textContent = open ? L('Try 3D again', '再试 3D') : L('How to turn on 3D', '怎样打开 3D')
+  $('how3d').replaceChildren(
+    ...L(
+      isPhone
+        ? [
+            'Close your other apps, or restart the phone.',
+            'Open this page in the Chrome browser, and update it if you can.',
+            'Come back here and press Try 3D again.',
+          ]
+        : [
+            'In the browser\u2019s settings, search for \u201cgraphics acceleration\u201d and turn it on.',
+            'Close the browser fully and open it again.',
+            'Come back here and press Try 3D again. If it still doesn\u2019t work, use another browser.',
+          ],
+      isPhone
+        ? ['关掉其他应用，或重启手机。', '用 Chrome 浏览器打开这个网页，能更新就先更新。', '回到这里，按“再试 3D”。']
+        : [
+            '在浏览器的设置里搜索“图形加速”，把它打开。',
+            '把浏览器完全关掉，再重新打开。',
+            '回到这里，按“再试 3D”。还是不行的话，换一个浏览器。',
+          ],
+    ).map((t) => el('li', '', t)),
+  )
 }
-$('stuck').lastElementChild.onclick = () => location.reload()
-const can3d = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
+$('ok3d').onclick = () => {
+  $('note3d').hidden = true
+  mem.set('cny-note3d', 1)
+}
+$('how3').onclick = () => {
+  if ($('how3d').hidden) {
+    $('how3d').hidden = false
+    $('best').hidden = true
+    noteWords()
+  } else {
+    const u = new URL(location.href)
+    u.searchParams.set('3d', '1')
+    u.hash = ''
+    location.href = u.href
   }
 }
+function tell3d() {
+  if (mem.get('cny-note3d', 0) || query.get('3d') === '0') return
+  noteWords()
+  setTimeout(
+    () => {
+      if (world?.flat) $('note3d').hidden = false
+    },
+    document.querySelector('dialog[open]') ? 0 : 1200,
+  )
+}
+function goFlat(why, keep) {
+  if (world?.flat) return
+  const w = world
+  world = flatWorld(why)
+  if (keep) mem.set('cny-flat', Date.now())
+  w?.stop()
+  world.sync(wall.list)
+  if (cheer) celebrate()
+  if (why !== LATE) tell3d()
+}
+const LATE = 'the 3D is still loading'
 function start(d) {
-  const t1 = setTimeout(stuckAt, 900, 'wait'),
-    t2 = setTimeout(stuckAt, 15000, 'slow'),
-    calm = () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-    }
   wall.load()
   if (d && d.sign >= 0) showSign(d.sign, d.born)
+  if (query.get('3d') === '0' || Date.now() - mem.get('cny-flat', 0) < 6048e5) return goFlat('chosen for this device')
+  const wait = setTimeout(goFlat, 7000, LATE)
   build()
     .then((w) => {
-      world = self.river = w
-      w.sync(wall.list)
-      $('stage').classList.add('on')
-      if (cheer) celebrate()
-      calm()
-      stuckAt('')
-      let lost
-      const cv = w.gl.domElement
-      cv.addEventListener('webglcontextlost', () => {
-        lost = setTimeout(stuckAt, 3000, 'gl')
-      })
-      cv.addEventListener('webglcontextrestored', () => {
-        clearTimeout(lost)
-        stuckAt('')
-      })
+      clearTimeout(wait)
+      const swap = () => {
+        if (world?.flat && (document.querySelector('dialog[open]') || /reading|finding/.test(document.body.className)))
+          return setTimeout(swap, 800)
+        world?.end?.()
+        $('note3d').hidden = true
+        world = self.river = w
+        if (isPhone && !mem.get('cny-tip', 0)) {
+          mem.set('cny-tip', 1)
+          setTimeout(() => {
+            if (!document.querySelector('dialog[open]'))
+              say(L('Tip: it\u2019s even better on a computer.', '小提示：用电脑看更精彩。'), 4500)
+          }, 3500)
+        }
+        w.sync(wall.list)
+        $('stage').classList.add('on')
+        setTimeout(() => {
+          if (!world.flat) pic.classList.remove('on')
+        }, 1500)
+        if (cheer) celebrate()
+        w.gl.domElement.addEventListener('webglcontextlost', () => {
+          if (!w.gone) setTimeout(goFlat, 60, 'the 3D stopped', true)
+        })
+        if (!mem.get('cny-keep3d', 0)) w.slow = () => goFlat('the 3D was too slow', true)
+      }
+      swap()
     })
     .catch((e) => {
-      console.error(e)
-      calm()
+      console.warn(e)
+      clearTimeout(wait)
       $('stage').querySelector('canvas')?.remove()
-      stuckAt(can3d() ? 'net' : 'gl')
+      world?.flat ? tell3d() : goFlat(e?.message || 'no 3D')
     })
 }
 self.claude?.hot?.snapshot?.(() => ({ sign: $('panel').open ? cur : -1, born: mine }))

@@ -22,6 +22,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水
 - Greeting links: type a friend's name, and they open a red packet with their name on it
 - One hidden scene
+- A picture version for phones that can't run 3D, so everyone can still hang a wish
 
 <details>
 <summary>Spoiler: the hidden scene</summary>
@@ -123,6 +124,7 @@ php -S localhost:8000 -t site                   # try it at http://localhost:800
 | The hidden scene | `src/epic.js` |
 | Red packet designs | `src/packets.js` |
 | Forecast in English and in Chinese | `src/signs.js`, `src/detail.js`, `src/zh.js` |
+| The picture version for phones without 3D | `src/flat.js` |
 | Sound and music, all made in the browser | `src/sfx.js` |
 | Greeting links | `src/greet.js` |
 | Saving, checking and removing wishes | `src/wall.js`, `site/api.php`, `cloudflare/src/worker.js` |

@@ -1,11 +1,15 @@
 const sfx = (() => {
   let ac,
     out,
+    tuneOut,
+    skyOut,
     timer,
     on = false,
     beat = 0,
     when = 0
   const bank = {}
+  /* how loud each part is, from 0 to 1 */
+  const LOUD = { music: 0.5, fireworks: 0.75, rest: 1 }
   const tune = [
     76, 79, 81, 79, 76, 74, 72, 0, 74, 76, 79, 76, 74, 0, 0, 0, 81, 84, 81, 79, 76, 79, 81, 0, 79, 76, 74, 76, 72, 0, 0,
     0, 67, 72, 74, 76, 79, 0, 76, 74, 72, 74, 76, 79, 81, 0, 0, 0, 84, 81, 79, 81, 76, 0, 79, 76, 74, 72, 74, 76, 72, 0,
@@ -17,26 +21,37 @@ const sfx = (() => {
     const C = self.AudioContext || self.webkitAudioContext
     if (!C) return false
     ac = new C()
-    out = ac.createGain()
-    out.gain.value = 0.55
     const len = ac.sampleRate * 1.8,
       ir = ac.createBuffer(2, len, ac.sampleRate)
     for (let c = 0; c < 2; c++) {
       const d = ir.getChannelData(c)
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2)
     }
-    const rv = ac.createConvolver(),
-      wet = ac.createGain()
-    rv.buffer = ir
-    wet.gain.value = 0.22
-    const cap = ac.createDynamicsCompressor()
-    cap.threshold.value = -14
-    cap.ratio.value = 8
-    out.connect(cap)
-    out.connect(rv)
-    rv.connect(wet)
-    wet.connect(cap)
-    cap.connect(ac.destination)
+    /* each part has its own echo and limiter, with its volume after them, so half volume really is half */
+    const part = (v) => {
+      const g = ac.createGain(),
+        rv = ac.createConvolver(),
+        wet = ac.createGain(),
+        cap = ac.createDynamicsCompressor(),
+        vol = ac.createGain()
+      g.gain.value = 0.55
+      rv.buffer = ir
+      wet.gain.value = 0.22
+      cap.threshold.value = -14
+      cap.ratio.value = 8
+      vol.gain.value = v
+      g.connect(cap)
+      g.connect(rv)
+      rv.connect(wet)
+      wet.connect(cap)
+      cap.connect(vol)
+      vol.connect(ac.destination)
+      g.vol = vol.gain
+      return g
+    }
+    out = part(LOUD.rest)
+    tuneOut = part(LOUD.music)
+    skyOut = part(LOUD.fireworks)
     return true
   }
   function string(m) {
@@ -57,13 +72,13 @@ const sfx = (() => {
     for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / 4000)
     return (bank[m] = b)
   }
-  function pluck(m, t, v) {
+  function pluck(m, t, v, to = out) {
     const s = ac.createBufferSource(),
       g = ac.createGain()
     s.buffer = string(m)
     g.gain.value = v
     s.connect(g)
-    g.connect(out)
+    g.connect(to)
     s.start(t)
   }
   /* one stretch of noise, made once and reused */
@@ -187,14 +202,14 @@ const sfx = (() => {
     }
     return shells[k]
   }
-  function burstAt(t, v, gold) {
+  function burstAt(t, v, gold, to = out) {
     const s = ac.createBufferSource(),
       g = ac.createGain()
     s.buffer = pick(gold ? 3 : raw[1] && raw[2] ? Math.floor(Math.random() * 3) : 0)
     s.playbackRate.value = 0.86 + Math.random() * 0.3
     g.gain.value = v * 1.5
     s.connect(g)
-    g.connect(out)
+    g.connect(to)
     s.start(t)
   }
   /* noise that grows instead of fading */
@@ -222,56 +237,62 @@ const sfx = (() => {
     if (when < ac.currentTime) when = ac.currentTime + 0.08
     while (when < ac.currentTime + 0.5) {
       const m = tune[beat % tune.length]
-      if (m) pluck(m, when + Math.random() * 0.012, 0.5)
-      if (m && beat % 8 === 4) pluck(m - 12, when + 0.02, 0.2)
-      if (beat % 8 === 0) pluck(bass[(beat / 8) % bass.length], when, 0.5)
-      if (beat % 8 === 4) pluck(bass[Math.floor(beat / 8) % bass.length] + 7, when, 0.22)
+      if (m) pluck(m, when + Math.random() * 0.012, 0.5, tuneOut)
+      if (m && beat % 8 === 4) pluck(m - 12, when + 0.02, 0.2, tuneOut)
+      if (beat % 8 === 0) pluck(bass[(beat / 8) % bass.length], when, 0.5, tuneOut)
+      if (beat % 8 === 4) pluck(bass[Math.floor(beat / 8) % bass.length] + 7, when, 0.22, tuneOut)
       beat++
       when += 0.33
     }
   }
-  /* 0 silent, 1 sounds only, 2 sounds and music. A browser allows sound only after the first tap */
-  let mode = 1,
+  /* two switches: music starts off, sound effects start on. A browser allows sound only after the first tap */
+  let music = mem.get('cny-music', false) === true,
+    fx = mem.get('cny-fx', true) !== false,
     woke = false
-  const names = () =>
-    L(
-      ['Sound is off', 'Sounds on, music off', 'Sounds and music on'],
-      ['声音已关闭', '有音效，没音乐', '音效和音乐都开着'],
-    )
   const run = () => {
     clearInterval(timer)
-    if (mode === 2 && woke && !document.hidden) {
+    if (music && woke && !document.hidden) {
       when = 0
       timer = setInterval(tick, 150)
       tick()
     }
   }
   function show() {
-    const b = $('sound')
-    b.dataset.mode = mode
-    b.setAttribute('aria-label', names()[mode] + L('. Tap to change', '，点一下切换'))
+    for (const [id, is, a, b] of [
+      ['music', music, L('Music', '音乐'), L('music', '音乐')],
+      ['sound', fx, L('Sound effects', '音效'), L('sound effects', '音效')],
+    ]) {
+      const e = $(id)
+      e.setAttribute('aria-pressed', is)
+      e.setAttribute('aria-label', a)
+      e.title = L(`Turn ${is ? 'off' : 'on'} ${b}`, (is ? '关掉' : '打开') + b)
+    }
   }
   function wakeUp() {
-    if (mode === 0) return
+    if (!music && !fx) return
     if (!boot()) return
     if (ac.state !== 'running') ac.resume()
     if (!woke) {
       woke = true
-      on = true
+      on = fx
       run()
     }
   }
   for (const e of ['pointerup', 'touchend', 'click', 'keydown'])
     addEventListener(e, wakeUp, { passive: true, capture: true })
-  function set(m) {
-    mode = m
-    mem.set('cny-sound', m)
-    on = m > 0
+  function changed() {
     show()
-    if (m) wakeUp()
+    if (music || fx) wakeUp()
+    on = fx && woke
     if (ac) {
-      on = m > 0
-      m ? ac.resume() : ac.suspend()
+      tuneOut.vol.setTargetAtTime(music ? LOUD.music : 0, ac.currentTime, 0.06)
+      for (const p of [out, skyOut])
+        p.vol.setTargetAtTime(fx ? (p === out ? LOUD.rest : LOUD.fireworks) : 0, ac.currentTime, 0.04)
+      music || fx
+        ? ac.resume()
+        : setTimeout(() => {
+            if (!music && !fx) ac.suspend()
+          }, 350)
     }
     run()
   }
@@ -280,14 +301,13 @@ const sfx = (() => {
     if (document.hidden) {
       clearInterval(timer)
       ac.suspend()
-    } else if (mode) {
+    } else if (music || fx) {
       ac.resume()
       run()
     }
   })
-  mode = mem.get('cny-sound', 1)
-  if (![0, 1, 2].includes(mode)) mode = 1
   show()
+  if (mem.get('cny-music', null) === null) $('music').classList.add('ask')
   const live =
     (f) =>
     (...a) => {
@@ -295,9 +315,19 @@ const sfx = (() => {
     }
   return {
     show,
-    flip: () => {
-      set((mode + 1) % 3)
-      say(names()[mode] + L('.', '。'), 1600)
+    flipMusic() {
+      music = !music
+      mem.set('cny-music', music)
+      $('music').classList.remove('ask')
+      changed()
+      say(music ? L('Music on.', '音乐已打开。') : L('Music off.', '音乐已关掉。'), 1600)
+    },
+    flipSound() {
+      fx = !fx
+      mem.set('cny-fx', fx)
+      changed()
+      if (fx) this.chime()
+      say(fx ? L('Sound effects on.', '音效已打开。') : L('Sound effects off.', '音效已关掉。'), 1600)
     },
     chime: live((t) => [72, 76, 79, 84].forEach((m, i) => pluck(m, t + i * 0.06, 0.3))),
     whoosh: live((t) => noise(t, 0.45, 900, 0.22, 'bandpass')),
@@ -323,7 +353,7 @@ const sfx = (() => {
       tone(t, 420, 1500, 0.85, v * 0.07)
       noise(t, 0.9, 1400, v * 0.09, 'bandpass', 3, 3600)
     }),
-    pop: live((t, v = 0.4, gold) => burstAt(t, v, gold)),
+    pop: live((t, v = 0.4, gold) => burstAt(t, v, gold, skyOut)),
     boom: live((t) => {
       noise(t, 0.7, 260, 0.55)
       noise(t + 0.12, 0.9, 5200, 0.05, 'highpass')
