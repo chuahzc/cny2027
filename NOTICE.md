@@ -8,7 +8,7 @@ This project was written separately for Chinese New Year. It contains no code, p
 
 ## Loaded by the page from other sites
 
-- [Three.js](https://threejs.org), MIT licence. Its files are in each `lib/three` folder, with its licence.
+- [Three.js](https://threejs.org), MIT licence. Its files are in `cloudflare/public/lib/three`, with its licence.
 - Alegreya, Alegreya Sans and Ma Shan Zheng, SIL Open Font License 1.1, from Google Fonts.
 
 ## Drawn into the page

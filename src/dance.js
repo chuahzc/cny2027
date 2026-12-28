@@ -375,10 +375,10 @@ async function dance(end) {
             [GLY.ah, GLY.huat[1] + 130, 0],
           ]
   s.wd = s.word3(zh ? 'zh' : tl ? 'tall' : 'en', A)
-  const wmax = s.vw * (tl ? 0.86 : 0.8),
-    hmax = tl ? 3.15 : 2.35
+  const wmax = s.vw * (tl ? 0.86 : 0.74),
+    hmax = tl ? 3.15 : 2.15
   s.ws = Math.min(wmax, hmax / s.wd.userData.ratio)
-  s.wy = s.h[2] + (tl ? 5.1 : 4.2) + (tl ? (zh ? -0.2 : -0.32) : 0)
+  s.wy = s.h[2] + (tl ? 5.1 : 3.98) + (tl ? (zh ? -0.2 : -0.32) : 0)
   s.bits.length = s.sp.length = 0
   s.pap.count = 0
   s.wd.visible = false

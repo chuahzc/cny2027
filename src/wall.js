@@ -1,7 +1,7 @@
-/* ---------- wishes: shared through api.php on the host, or kept on this device in the preview ---------- */
-const hosted = document.querySelector('meta[name=river-host]').content === 'php',
+/* ---------- wishes: shared through /api on Cloudflare, or kept on this device in the preview ---------- */
+const hosted = document.querySelector('meta[name=river-host]').content === 'on',
   post = (b) =>
-    fetch('api.php', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
+    fetch('api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
 const mem = {
   get(k, d) {
     try {
@@ -16,7 +16,7 @@ const mem = {
     } catch {}
   },
 }
-/* the two wishes shown in the preview. On a real host they come from config.php */
+/* the two wishes shown in the preview. On a live site they come from cloudflare/src/settings.js */
 const EXAMPLES = [
   ['May everyone I love be healthy, and may we all eat together more often.', 'Wishing Tree', 1],
   ['Good health, good friends, and a little luck when it counts.', 'Wishing Tree', 3],
@@ -73,7 +73,7 @@ const wall = {
         wall.v = ''
       } else {
         const r = await fetch(
-          'api.php?v=' + (wall.v || '') + (wall.mine.length ? '&mine=' + wall.mine.map((w) => w.id).join() : ''),
+          'api?v=' + (wall.v || '') + (wall.mine.length ? '&mine=' + wall.mine.map((w) => w.id).join() : ''),
         )
         if (!r.ok) throw 0
         const d = await r.json()

@@ -1,34 +1,42 @@
 # CNY Wishing Tree 羊年许愿树
 
-A 3D Chinese New Year page for the Year of the Goat 2027. Write a wish on a red packet, tie it to a mandarin, and flick it up into the tree. Everyone who opens the link can read the wishes.
+A 3D Chinese New Year page for the Year of the Goat 2027. Write a wish on a red packet, tie it to a mandarin, and flick it up into the tree. Everyone who opens the link sees the same tree.
 
-[![The wishing tree by the river](docs/images/tree.jpg)](https://chuahzc.github.io/cny2027/)
+[![The wishing tree by the river](docs/images/tree.jpg)](https://cny2027.chuahzc.workers.dev/)
 
-**[Try it](https://chuahzc.github.io/cny2027/)** | **[Make your own](#make-your-own)** | **[中文](#中文)**
+**[Try it](https://cny2027.chuahzc.workers.dev/)** | **[Make your own](#make-your-own)** | **[中文](#中文)**
+
+It runs on Cloudflare's free plan. You don't need a domain, a server or any coding.
 
 Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the Christmas snow globe by James Yeang. His idea of friends hanging wishes on a 3D tree got me thinking about a Chinese New Year version. Thank you, James.
 
 <p align="center">
-  <img src="docs/images/phone.jpg" width="31%" alt="The tree on a phone">
-  <img src="docs/images/write.jpg" width="31%" alt="Writing a wish on a red packet">
-  <img src="docs/images/forecast.jpg" width="31%" alt="The 2027 forecast in Chinese">
+  <img src="docs/images/phone.jpg" width="24%" alt="The tree on a phone">
+  <img src="docs/images/write.jpg" width="24%" alt="Writing a wish on a red packet">
+  <img src="docs/images/hints.jpg" width="24%" alt="The list of hidden surprises">
+  <img src="docs/images/forecast.jpg" width="24%" alt="The 2027 forecast in Chinese">
 </p>
 
 ## What's inside
 
-- Sixteen red packet designs, and a tree that fills up with real wishes
-- 12 zodiac animals hiding around the scene, with hints if you're stuck
-- A 2027 forecast for each sign, with good months, careful months and notes by birth year (for fun only)
+- **One shared tree.** Sixteen red packet designs, and it fills up with real wishes
+- **Lion dance 高桩舞狮.** A lion peeps out every few seconds. Tap it in time, and it leaps along high poles the Malaysian way, lights the firecrackers and shouts Huat ah!
+- **12 zodiac animals** hiding by the river and in the tree, with hints if you're stuck
+- **A hidden fight** with the Nian monster 年兽
+- **A 2027 forecast** for each sign, with good months, careful months and notes by birth year (for fun only)
+- **Greeting links.** Type a friend's name, and they open a red packet with their name on it
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水
-- Greeting links: type a friend's name, and they open a red packet with their name on it
-- A lion dance 舞狮: catch the lion when it peeps out, and it dances on high poles 高桩 the Malaysian way, lights the firecrackers and shouts Huat ah!
-- One hidden scene. The light bulb button says how to reach it
-- A picture version for phones that can't run 3D, so everyone can still hang a wish
+- Works on phones, upright and sideways. If a phone can't run 3D, it shows a picture version, so everyone can still hang a wish
+
+<p>
+  <img src="docs/images/lion-leap.jpg" width="49%" alt="The lion leaping between high poles over the river">
+  <img src="docs/images/lion-huat.jpg" width="49%" alt="The lion on its poles under big gold letters saying Huat ah">
+</p>
 
 <details>
-<summary>Spoiler: the hidden scene</summary>
+<summary>Spoiler: how to bring out the Nian</summary>
 
-Find all 12 animals, then tap each of the three goats once so they catch fire. 三羊开泰!
+Find all 12 animals, then tap each of the three goats once so they catch fire. 三羊开泰! After that you can replay it from the light bulb button. It needs the 3D version.
 
 <p>
   <img src="docs/images/nian.jpg" width="49%" alt="The Nian rises from the river">
@@ -38,108 +46,105 @@ Find all 12 animals, then tap each of the three goats once so they catch fire. �
 
 ## Make your own
 
-You don't need to know how to code. There are two ways, and both let everyone share one tree:
+It takes about 10 minutes, all in your browser. You need a free GitHub account and a free Cloudflare account.
 
-- **No website or domain?** Use Cloudflare's free plan. You do it all in the browser, and the steps are in [cloudflare/README.txt](cloudflare/README.txt).
-- **Already have web hosting with cPanel?** Follow the steps below. It takes about 10 minutes, with no commands to type.
+**1. Copy this project.** At the top of this page, press **Fork**, then **Create fork**.
 
-**1. Download it.** On this page, press the green **Code** button, then **Download ZIP**. Open the zip on your computer. You only need the folder called `site`.
+**2. Choose your public name.** In the [Cloudflare dashboard](https://dash.cloudflare.com), open **Workers & Pages** and find **Your subdomain**. Everyone sees it in your address, like `cny2027.your-name.workers.dev`. Press **Change** if you want a different one.
 
-**2. Rename the folder.** Change `site` to the name you want in your address. For example, `cny` gives you `your-site.com/cny/`.
+**3. Connect them.** Press **Create application**, choose **GitHub**, sign in, and pick your copy.
 
-**3. Upload it.** Zip that folder. In cPanel, open **File Manager**, go to `public_html`, press **Upload**, and choose your zip. Then right-click it and choose **Extract**. Delete the zip after that.
+**4. Fill in the settings.** The project name must be exactly this, or the build fails.
 
-**4. Make your settings file.** Open the folder in File Manager. Right-click `config.sample.php`, choose **Copy**, and name the copy `config.php`.
+| Setting | What to put |
+| --- | --- |
+| Project name | `cny2027` |
+| Build command | leave it empty |
+| Deploy command | `npx wrangler deploy` |
+| Path (or Root directory) | `cloudflare` |
 
-**5. Set your password.** Right-click `config.php` and choose **Edit**. Find this line:
+Press **Deploy** and wait a minute or two.
 
-```php
-'password' => '',
-```
+**5. Set your password.** Open the new `cny2027` app, then **Settings**, **Variables and Secrets**, **Add**. Choose the type **Secret**, name it `KEEPER_PASSWORD`, and type a password of 12 characters or more that you don't use anywhere else. Press **Deploy**.
 
-Put your own password between the last two quotes. Use 12 characters or more, one you don't use anywhere else, and leave out `'` and `\`.
+**6. Open your address** and hang a wish. Then open it on another phone. If you can see the wish there, you're done.
 
-**6. Write the first wish.** In the same file, under `first_wishes`, change the name and the wish to your own. Save.
+From now on, any change you save on GitHub goes live by itself in a minute or two. The wishes are kept.
 
-**7. Open your page** and hang a wish. Then open the same address on another phone. If you can see the wish there, you're done.
+Prefer typing commands? See [cloudflare/README.md](cloudflare/README.md).
+
+### Put your own name on it
+
+At the bottom, the page says who built it. Change it before you share your copy: open `cloudflare/public/index.html` on GitHub, press the pencil, search for `Built by`, and put in your own name and link. Do the same in `src/page.html`, so it stays if you rebuild the page. Please leave the "Inspired by" credit.
+
+### Change the first wish and other settings
+
+Open `cloudflare/src/settings.js` on GitHub and press the pencil. You can change the first wish, the blocked words, and whether you check each wish before it shows. The first wish is only used the very first time the page opens.
+
+### Remove a bad wish
+
+Add `#keeper` to the end of your address and type your password. A **Delete** button appears next to every wish. Close the tab when you're done.
+
+People can also remove their own wish, from the same phone or computer they sent it from. Links, phone numbers and blocked words are refused automatically. If people start posting rubbish, set `checkFirst` to `true` in the settings, and every new wish waits for you.
+
+### Send personal greetings
+
+Press the small red packet button at the top right, type their name and yours, and copy the link. Whoever opens it sees a red packet with their name on it first, then the tree. The names are only inside the link. They're never sent to the server or saved.
+
+### Change the picture people see on WhatsApp
+
+Replace `cloudflare/public/share.jpg` with your own picture, 1200 x 630.
 
 ### If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| "The wishes can't load right now" | Open `your-site.com/cny/api.php`. It tells you what's wrong. |
-| "Settings are missing" | Do step 4 again. The file must be called exactly `config.php`. |
-| "needs the pdo_sqlite PHP extension" | cPanel, **Select PHP Version**, **Extensions**, tick `pdo_sqlite`. |
-| "The data folder isn't writable" | Right-click the `data` folder, **Change Permissions**, set it to 755. |
-| A blank or broken page | Check that PHP is version 7.4 or newer. |
-| The 3D doesn't show on one phone | Open your page with `?check=1` at the end. It shows a short report. |
+| The build fails | Check the project name and the path in step 4. |
+| The wishes can't load | Wait a minute and refresh. The free plan has a daily limit, which starts again at midnight UTC (8am in Malaysia). |
+| Your password doesn't work | Do step 5 again. After 8 wrong tries, you're locked out for an hour. |
+| The 3D doesn't show on one phone | Open your address with `?check=1` at the end. It shows a short report. |
+| You want to try the 3D again | Open your address with `?3d=1` at the end. |
 
-### Remove a bad wish
+## Is it safe?
 
-Add `#keeper` to the end of your page's address, and type your password. A **Delete** button appears next to every wish. Close the tab when you're done.
+Your password is stored as a secret at Cloudflare. It's never in the page or in this project, so nobody can find it by viewing the source. **Don't write it in any file here.**
 
-People can also remove their own wish, from the same phone or computer they sent it from. Links, phone numbers and the rude words listed in `config.php` are refused automatically. If people start posting rubbish, set `check_first` to `true` and every new wish waits for you to approve it.
+For each wish it saves the wish, the name, the design and the time. To stop spam it also keeps a scrambled form of the sender's IP address, cleared after an hour the next time someone writes. The animals each person finds are saved only on their own device. There are no accounts and no tracking. Everything comes from your own address except the fonts, which come from Google.
 
-### Send personal greetings
-
-Press the small red packet button at the top right, type their name and yours, and copy the link. Whoever opens it sees a red packet with their name on it first, then the tree. The names are only inside the link. They're never sent to your server or saved.
-
-### Change the picture people see on WhatsApp
-
-When you share your link, it shows a picture and a title. To use your own picture, replace `share.jpg` (1200 x 630). The address fills itself in.
-
-## Keep your password safe
-
-Your password is only in `config.php` on your own hosting. It's never in the page, so nobody can find it by viewing the source, and it's not in this repository.
-
-- **Never upload `config.php` to GitHub**, and don't send it to anyone. The `.gitignore` file here already leaves it out if you use git. If you upload by dragging files in the browser, check for yourself that it isn't there.
-- After you set it up, open `your-site.com/cny/config.php`. You should see "Forbidden" or an empty page. If you see your settings, take the folder down and ask your host for help.
-- After 8 wrong passwords, that visitor is locked out for an hour. That includes you.
-- If you think someone knows it, change it in `config.php`. The old one stops working straight away.
-
-## Just want to show it? Use GitHub Pages
-
-The `docs` folder is a preview that needs no server. Copy this repository with **Fork**, then open **Settings**, **Pages**, choose the `main` branch and the `/docs` folder, and save. Everything works except sharing: wishes stay on each visitor's own device.
+Everyone with the link can read the wishes, so don't put anything private in one. To keep a copy, open your address with `/api` at the end and save that page. It holds the newest 500.
 
 ## For developers
 
-No framework and no packages to install. One page, and a small server: PHP with SQLite, or a Cloudflare Worker with a SQLite Durable Object.
+There's no framework. It's one page, plus a small Cloudflare Worker that keeps the wishes in a SQLite Durable Object.
 
 ```
-src/        the source: scene, animals, sound, wishes, forecast, Chinese text
-build.py    joins src/ into one page (Python 3 only)
-site/       what you upload to a PHP host
-cloudflare/ the same page for Cloudflare Workers
-docs/       the preview for GitHub Pages
+src/          the source: scene, animals, lion, sound, wishes, forecast, Chinese text
+build.py      joins src/ into cloudflare/public/index.html (Python 3 only)
+cloudflare/   what goes online: the page, the Worker and the settings
+docs/         the pictures on this page, and a redirect from the old address
 ```
 
 ```sh
-python3 build.py                                # makes site/index.html and docs/index.html
-cp site/config.sample.php site/config.php       # then set a password
-php -S localhost:8000 -t site                   # try it at http://localhost:8000
+python3 build.py                              # after changing anything in src/
+cd cloudflare && npm install && npm run try   # try it on your own computer
 ```
 
 | To change | Look in |
 | --- | --- |
 | The tree, river, mountains and camera | `src/world.js` |
-| The animals and the Nian | `src/zoo.js` |
-| The lion dance | `src/lion.js`, with the lion's poses in `lion.webp` |
-| Your name at the bottom of the page | `src/page.html`, look for "Built by" |
-| The hidden scene | `src/epic.js` |
+| The zodiac animals and the Nian | `src/zoo.js` |
+| The Nian fight | `src/epic.js` |
+| The lion itself | `src/wushi.js` |
+| The lion dance, shot by shot | `src/dance.js` |
+| The peeping lion and the hints | `src/lion.js` |
 | Red packet designs | `src/packets.js` |
 | Forecast in English and in Chinese | `src/signs.js`, `src/detail.js`, `src/zh.js` |
 | The picture version for phones without 3D | `src/flat.js` |
 | Sound and music, all made in the browser | `src/sfx.js` |
 | Greeting links | `src/greet.js` |
-| Saving, checking and removing wishes | `src/wall.js`, `site/api.php`, `cloudflare/src/worker.js` |
-
-The PHP version needs Apache or LiteSpeed for the `.htaccess` rules. On nginx, block the `data` folder and `config.php` yourself.
+| Saving, checking and removing wishes | `src/wall.js`, `cloudflare/src/worker.js` |
 
 The forecast, the goats and the countdown are for 2027. For another year you'd need to rewrite those parts.
-
-## What it stores
-
-The wish, the name, the design and the time, in one small file in the `data` folder on your own hosting. To stop spam it also keeps a scrambled form of the sender's IP address, which is cleared an hour later, the next time someone writes. No accounts, no cookies, no tracking. Everything comes from your own site, except the fonts, which come from Google. Everyone with the link can read the wishes, so don't put anything private in one.
 
 ## Credits and licence
 
@@ -151,20 +156,25 @@ The wish, the name, the design and the time, in one small file in the `data` fol
 
 ## 中文
 
-一个 2027 羊年的 3D 新春许愿页面。把心愿写在红包上，绑上年柑，往上一甩挂到树上，有链接的人都看得到。还可以找出躲起来的 12 生肖，看看今年的运程。
+一个 2027 羊年的 3D 新春许愿页面。把心愿写在红包上，绑上年柑，往上一甩挂到树上，有链接的人都看得到同一棵树。
+
+- **高桩舞狮**：狮子每隔几秒探头出来，快手点它，就能看大马高桩舞狮、点鞭炮，發啊！
+- **十二生肖**躲在河边和树上，全部找到后，再点一点三只羊，就能打年兽
+- 2027 生肖运程（好玩而已）、十六款红包、烟花、音乐，还可以给朋友送写着名字的红包
+
+**[打开看看](https://cny2027.chuahzc.workers.dev/?lang=zh)**
 
 灵感来自 James Yeang 的 [Little Lights](https://github.com/friedbeef1/christmas-globe) 圣诞雪花球。
 
-**自己做一个**（不用会写程序，要有 cPanel 的网站空间。没有网站或域名的话，可以用免费的 Cloudflare，看 [cloudflare/README.txt](cloudflare/README.txt)）
+**自己做一个**（不用会写程序，不用买域名，用 Cloudflare 的免费方案，大约 10 分钟）
 
-1. 按绿色的 **Code**，再按 **Download ZIP**，解压后只需要 `site` 这个文件夹。
-2. 把 `site` 改成你要的名字，例如 `cny`，压缩成 zip。
-3. 在 cPanel 的 **File Manager** 里，把 zip 上传到 `public_html`，再按 **Extract** 解压。
-4. 把 `config.sample.php` 复制一份，取名 `config.php`。
-5. 编辑 `config.php`，在 `'password' => ''` 的两个引号中间填上自己的密码，至少 12 个字。
-6. 在 `first_wishes` 写上你的第一个心愿，保存。
-7. 打开网页挂一个心愿，再用另一台手机看看有没有出现。
+1. 在这个页面上方按 **Fork**，再按 **Create fork**，复制一份到你的 GitHub。
+2. 打开 [Cloudflare](https://dash.cloudflare.com)，进入 **Workers & Pages**，看看 **Your subdomain**。这个名字会出现在你的网址里，不喜欢可以按 **Change** 更改。
+3. 按 **Create application**，选 **GitHub**，登入后选你复制的那一份。
+4. 填写设置：Project name 填 `cny2027`（一定要一样），Build command 留空，Deploy command 填 `npx wrangler deploy`，Path（或 Root directory）填 `cloudflare`。然后按 **Deploy**。
+5. 打开新的 `cny2027`，进入 **Settings**、**Variables and Secrets**，按 **Add**。类型选 **Secret**，名字填 `KEEPER_PASSWORD`，再填上自己的密码，至少 12 个字。按 **Deploy**。
+6. 打开你的网址挂一个心愿，再用另一台手机看看有没有出现。
 
-想送祝福，按右上角的小红包按钮，写上对方的名字，再把链接发给他。
+页面最下面写着制作人的名字，分享之前记得换成你自己的：在 `cloudflare/public/index.html` 和 `src/page.html` 里找 `Built by`。
 
-要删除不好的心愿，在网址后面加上 `#keeper`，输入密码就可以。**`config.php` 里有你的密码，千万不要上传到 GitHub，也不要传给别人。**
+要删除不好的心愿，在网址后面加上 `#keeper`，输入密码就可以。**密码只放在 Cloudflare，千万不要写进这里的任何文件。**

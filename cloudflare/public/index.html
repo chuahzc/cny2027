@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Year of the Goat Wishing Tree</title>
 <meta name="claude:search" content="An interactive 3D Chinese New Year wishing tree for 2027, the Year of the Goat. Write a wish on a red packet, tie it to a mandarin and flick it into the branches, read other people's wishes, find twelve little zodiac animals hidden around the scene, and read a 2027 forecast for each sign.">
-<meta name="river-host" content="php">
+<meta name="river-host" content="on">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Write a wish on a red packet, throw it into the tree, and read everyone else's. Then find the twelve zodiac animals hiding around it.">
 <meta property="og:title" content="Hang a wish on the tree 羊年许愿树">
@@ -2411,8 +2411,8 @@ const oldDesign = (w) => {
 const designOf = (w) => (w.design >= 0 && w.design < PACKETS.length ? w.design : oldDesign(w))
 
 
-/* ---------- wishes: shared through api.php on the host, or kept on this device in the preview ---------- */
-const hosted = document.querySelector('meta[name=river-host]').content === 'php',
+/* ---------- wishes: shared through /api on Cloudflare, or kept on this device in the preview ---------- */
+const hosted = document.querySelector('meta[name=river-host]').content === 'on',
   post = (b) =>
     fetch('api', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })
 const mem = {
@@ -2429,7 +2429,7 @@ const mem = {
     } catch {}
   },
 }
-/* the two wishes shown in the preview. On a real host they come from config.php */
+/* the two wishes shown in the preview. On a live site they come from cloudflare/src/settings.js */
 const EXAMPLES = [
   ['May everyone I love be healthy, and may we all eat together more often.', 'Wishing Tree', 1],
   ['Good health, good friends, and a little luck when it counts.', 'Wishing Tree', 3],
@@ -10763,10 +10763,10 @@ async function dance(end) {
             [GLY.ah, GLY.huat[1] + 130, 0],
           ]
   s.wd = s.word3(zh ? 'zh' : tl ? 'tall' : 'en', A)
-  const wmax = s.vw * (tl ? 0.86 : 0.8),
-    hmax = tl ? 3.15 : 2.35
+  const wmax = s.vw * (tl ? 0.86 : 0.74),
+    hmax = tl ? 3.15 : 2.15
   s.ws = Math.min(wmax, hmax / s.wd.userData.ratio)
-  s.wy = s.h[2] + (tl ? 5.1 : 4.2) + (tl ? (zh ? -0.2 : -0.32) : 0)
+  s.wy = s.h[2] + (tl ? 5.1 : 3.98) + (tl ? (zh ? -0.2 : -0.32) : 0)
   s.bits.length = s.sp.length = 0
   s.pap.count = 0
   s.wd.visible = false
