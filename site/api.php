@@ -51,7 +51,7 @@ function db(): PDO {
     $db->exec('CREATE TABLE IF NOT EXISTS hits (who TEXT NOT NULL, at INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)');
     $have = array_column($db->query('PRAGMA table_info(wishes)')->fetchAll(), 'name');
-    // shown: 1 = everyone sees it, 0 = waiting for the keeper. design: 0 to 7, or -1 if none was chosen.
+    // shown: 1 = everyone sees it, 0 = waiting for the keeper. design: 0 to 15, or -1 if none was chosen.
     if (!in_array('shown', $have, true)) $db->exec('ALTER TABLE wishes ADD COLUMN shown INTEGER NOT NULL DEFAULT 1');
     if (!in_array('design', $have, true)) $db->exec('ALTER TABLE wishes ADD COLUMN design INTEGER NOT NULL DEFAULT -1');
     if (!$db->query("SELECT 1 FROM meta WHERE k = 'started'")->fetchColumn()) {
@@ -148,7 +148,7 @@ switch ($in['do'] ?? '') {
         $text = clean($in['text'] ?? ''); $name = clean($in['name'] ?? ''); $all = $text . ' ' . $name;
         if ($text === '') out(['error' => 'Write a wish first.'], 400);
         if ($name === '') out(['error' => 'Add your name, so it isn\'t anonymous.'], 400);
-        $design = is_int($in['design'] ?? null) && $in['design'] >= 0 && $in['design'] < 8 ? $in['design'] : -1;
+        $design = is_int($in['design'] ?? null) && $in['design'] >= 0 && $in['design'] < 16 ? $in['design'] : -1;
         if (length($text) > MAX_TEXT || length($name) > MAX_NAME) out(['error' => 'That wish is too long.'], 400);
         if (preg_match('~https?:|www\.|[a-z0-9-]\.(com|net|org|xyz|app|shop|biz)\b|[a-z0-9-]\.[a-z]{2,6}/~i', $all)) out(['error' => 'Leave out links.'], 400);
         if (preg_match('/(\d[\s().+-]*){7,}/', $all)) out(['error' => 'Leave out phone and ID numbers. Everyone can read this.'], 400);

@@ -16,7 +16,7 @@ Inspired by [Little Lights](https://github.com/friedbeef1/christmas-globe), the 
 
 ## What's inside
 
-- Eight red packet designs, and a tree that fills up with real wishes
+- Sixteen red packet designs, and a tree that fills up with real wishes
 - 12 zodiac animals hiding around the scene, with hints if you're stuck
 - A 2027 forecast for each sign, with good months, careful months and notes by birth year (for fun only)
 - English and Chinese, fireworks, music, and ink-wash mountains 水墨山水

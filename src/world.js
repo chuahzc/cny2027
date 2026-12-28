@@ -22,7 +22,7 @@ async function build() {
     ].map(A),
   )
   await Promise.race([
-    document.fonts.load('80px "Ma Shan Zheng"', SIGNS.map((s) => s.c).join('') + '福旺春羊吉余乐安'),
+    document.fonts.load('80px "Ma Shan Zheng"', SIGNS.map((s) => s.c).join('') + PACKETS.map((p) => p.c).join('')),
     new Promise((r) => setTimeout(r, 2500)),
   ]).catch(() => {})
   const stage = $('stage'),
@@ -1882,9 +1882,9 @@ async function build() {
   const CW = 0.4,
     CH = 0.58,
     FR = 0.1,
-    cardTex = paint(1024, 768, (c) => {
+    cardTex = paint(1024, 1536, (c) => {
       c.fillStyle = '#7d1a12'
-      c.fillRect(0, 0, 1024, 768)
+      c.fillRect(0, 0, 1024, 1536)
       PACKETS.forEach((_, i) => {
         c.save()
         c.translate((i % 4) * 256 + 4, Math.floor(i / 4) * 384 + 4)
@@ -1899,8 +1899,8 @@ async function build() {
       y = Math.floor(cell / 4) * 384
     for (let k = 0; k < 24; k++)
       k < 16
-        ? u.setXY(k, (x + 60) / 1024, 1 - (y + 378) / 768)
-        : u.setXY(k, (x + 4 + u.getX(k) * 248) / 1024, 1 - (y + 4 + (1 - u.getY(k)) * 361) / 768)
+        ? u.setXY(k, (x + 60) / 1024, 1 - (y + 378) / 1536)
+        : u.setXY(k, (x + 4 + u.getX(k) * 248) / 1024, 1 - (y + 4 + (1 - u.getY(k)) * 361) / 1536)
     g.clearGroups()
     return g
   }
@@ -2780,7 +2780,7 @@ async function build() {
       put(bodyI, -L1 - CH * big - FR * 0.86, FR, FR, FR)
       put(leafI, -L1 - CH * big - FR * 0.86, FR, FR, FR)
       loopI.setMatrixAt(n, M.compose(P, Q.setFromUnitVectors(ZZ, k.dir), S.setScalar(R1)))
-      cells.setXY(n, (f.cell % 4) * 0.25, -Math.floor(f.cell / 4) * 0.5)
+      cells.setXY(n, (f.cell % 4) * 0.25, -Math.floor(f.cell / 4) * 0.25)
       n++
     }
     for (const o of [cardI, lineI, bodyI, leafI, loopI]) {

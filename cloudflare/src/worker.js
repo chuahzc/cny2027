@@ -198,7 +198,7 @@ export class Tree extends DurableObject {
     if (input.do === 'add') {
       const text = clean(input.text)
       const name = clean(input.name)
-      const design = Number.isInteger(input.design) && input.design >= 0 && input.design < 8 ? input.design : -1
+      const design = Number.isInteger(input.design) && input.design >= 0 && input.design < 16 ? input.design : -1
       const bad = problem(text, name)
       if (bad) return no(bad, 400)
       if (this.everything >= settings.mostWishes) return no('The tree is full.', 507)

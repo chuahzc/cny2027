@@ -1,4 +1,4 @@
-/* ---------- eight red packet designs, drawn once and used on the tree, in the picker and in the list ---------- */
+/* ---------- sixteen red packet designs, drawn once and used on the tree, in the picker and in the list ---------- */
 const PACKETS = [
   { n: 'Fortune', z: '福气', c: '福', a: '#e03d29', b: '#a9190f', k: '#f1c062', ink: '#ffd98a', t: '#fff0cf' },
   { n: 'Gold', z: '旺财', c: '旺', a: '#f9d576', b: '#dc9c33', k: '#b3261a', ink: '#b3261a', t: '#6d140b' },
@@ -8,6 +8,14 @@ const PACKETS = [
   { n: 'Koi', z: '年年有余', c: '余', a: '#1c7396', b: '#0c3f60', k: '#f4c763', ink: '#ffe09a', t: '#eaf7fb' },
   { n: 'Fireworks', z: '欢乐', c: '乐', a: '#4a2468', b: '#23103f', k: '#f4c763', ink: '#ffe09a', t: '#fbeeff' },
   { n: 'Cloud', z: '平安', c: '安', a: '#fff6e2', b: '#f0d9ac', k: '#c92a1c', ink: '#c92a1c', t: '#6d140b' },
+  { n: 'Peony', z: '花开富贵', c: '富', a: '#8c1746', b: '#4d0a2b', k: '#f0c26b', ink: '#ffdf9c', t: '#ffeef3' },
+  { n: 'Peaches', z: '寿桃长寿', c: '寿', a: '#ffe3bd', b: '#f6a56a', k: '#b3261a', ink: '#b3261a', t: '#6d140b' },
+  { n: 'Moon', z: '团团圆圆', c: '圆', a: '#253a7a', b: '#0d1a45', k: '#f3d27a', ink: '#ffe9a8', t: '#f2f1ff' },
+  { n: 'Ingots', z: '招财进宝', c: '财', a: '#e8590c', b: '#b3300a', k: '#ffd873', ink: '#fff0b8', t: '#fff6dd' },
+  { n: 'Bamboo', z: '健康', c: '康', a: '#dff0c8', b: '#a5cf86', k: '#1d6b3c', ink: '#175a32', t: '#0f4425' },
+  { n: 'Magpies', z: '双喜', c: '喜', a: '#d81e4a', b: '#94102f', k: '#ffd98a', ink: '#ffe7b0', t: '#fff0ea' },
+  { n: 'Sailing', z: '一帆风顺', c: '顺', a: '#37b3a8', b: '#0f6f78', k: '#ffe08a', ink: '#fff3c4', t: '#f0fffb' },
+  { n: 'Firecrackers', z: '喜庆', c: '庆', a: '#ffd65c', b: '#f0921f', k: '#b8200f', ink: '#b8200f', t: '#6d140b' },
 ]
 /* blank: leave the middle clear for writing */
 function drawPacket(c, w, h, i, blank, lift = 0) {
@@ -236,6 +244,341 @@ function drawPacket(c, w, h, i, blank, lift = 0) {
       cloud(w - 52 * u, 104 * u, 8 * u)
     }
   }
+  if (i === 8) {
+    const peony = (x, y, r) => {
+      for (const [n, q, z, f] of [
+        [9, 1, 0.42, '#c93a68'],
+        [8, 0.72, 0.38, '#e8648c'],
+        [6, 0.44, 0.32, '#f79ab5'],
+        [4, 0.2, 0.22, '#ffc9d8'],
+      ])
+        for (let k = 0; k < n; k++) {
+          const t = (k * O) / n + q * 2
+          c.fillStyle = f
+          c.beginPath()
+          c.ellipse(x + Math.cos(t) * r * q * 0.62, y + Math.sin(t) * r * q * 0.56, r * z, r * z * 0.8, t, 0, O)
+          c.fill()
+          c.strokeStyle = '#8c174633'
+          c.lineWidth = 1.4 * u
+          c.stroke()
+        }
+      dot(x, y, r * 0.13, '#ffd98a')
+    }
+    for (const [x, y, a] of [
+      [0.16, 64, -0.5],
+      [0.86, 70, 0.6],
+      [0.32, 30, -1],
+      [0.7, 28, 1],
+    ]) {
+      c.fillStyle = '#2f7d5b'
+      c.beginPath()
+      c.ellipse(w * x, h - y * u, 26 * u, 11 * u, a, 0, O)
+      c.fill()
+    }
+    peony(w * 0.3, h - 52 * u, 36 * u)
+    peony(w * 0.72, h - 48 * u, 32 * u)
+    if (!blank) peony(w - 42 * u, 104 * u, 13 * u)
+  }
+  if (i === 9) {
+    const peach = (x, y, r) => {
+      for (const [a, k] of [
+        [-0.75, 1],
+        [0.7, 1.05],
+      ]) {
+        c.save()
+        c.translate(x, y + r * 0.72)
+        c.rotate(a)
+        c.fillStyle = k > 1 ? '#3f9553' : '#2f7d4a'
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.quadraticCurveTo(r * 0.55, -r * 0.75, 0, -r * 1.55 * k)
+        c.quadraticCurveTo(-r * 0.55, -r * 0.75, 0, 0)
+        c.fill()
+        c.restore()
+      }
+      const q = c.createRadialGradient(x - r * 0.25, y + r * 0.2, r * 0.1, x, y, r * 1.15)
+      q.addColorStop(0, '#fff0d8')
+      q.addColorStop(0.45, '#ffb7a3')
+      q.addColorStop(1, '#ee4f63')
+      c.fillStyle = q
+      c.beginPath()
+      c.moveTo(x + r * 0.08, y - r * 1.12)
+      c.bezierCurveTo(x + r * 0.5, y - r * 0.8, x + r * 1.12, y - r * 0.45, x + r * 0.98, y + r * 0.25)
+      c.bezierCurveTo(x + r * 0.86, y + r * 0.85, x + r * 0.3, y + r * 0.95, x, y + r * 0.9)
+      c.bezierCurveTo(x - r * 0.3, y + r * 0.95, x - r * 0.86, y + r * 0.85, x - r * 0.98, y + r * 0.25)
+      c.bezierCurveTo(x - r * 1.1, y - r * 0.4, x - r * 0.4, y - r * 0.8, x + r * 0.08, y - r * 1.12)
+      c.fill()
+      c.strokeStyle = '#d43c55aa'
+      c.lineWidth = 2.2 * u
+      c.lineCap = 'round'
+      c.beginPath()
+      c.moveTo(x + r * 0.08, y - r * 1.05)
+      c.quadraticCurveTo(x + r * 0.42, y - r * 0.2, x + r * 0.1, y + r * 0.62)
+      c.stroke()
+    }
+    peach(w * 0.24, h - 44 * u, 25 * u)
+    peach(w * 0.76, h - 42 * u, 25 * u)
+    peach(w * 0.5, h - 52 * u, 32 * u)
+  }
+  if (i === 10) {
+    for (let k = 0; k < 26; k++)
+      dot(
+        (((k * 73) % 100) / 100) * w,
+        (blank ? 0.62 : 0.18) * h + (((k * 41) % 100) / 100) * h * (blank ? 0.34 : 0.76),
+        ((k % 3) + 1) * 0.9 * u,
+        '#ffeebb',
+      )
+    dot(w * 0.5, h - 66 * u, 44 * u, '#ffe08a')
+    dot(w * 0.5, h - 66 * u, 39 * u, '#ffcf4d')
+    dot(w * 0.42, h - 82 * u, 7 * u, '#f7bd35')
+    dot(w * 0.57, h - 76 * u, 5 * u, '#f7bd35')
+    /* two rabbits looking up */ for (const [x, s] of [
+      [0.33, 1],
+      [0.67, -1],
+    ]) {
+      const X = w * x,
+        Y = h - 34 * u
+      c.fillStyle = '#fff'
+      c.beginPath()
+      c.ellipse(X, Y, 15 * u, 13 * u, 0, 0, O)
+      c.fill()
+      c.beginPath()
+      c.ellipse(X + s * 7 * u, Y - 16 * u, 10 * u, 9.5 * u, 0, 0, O)
+      c.fill()
+      for (const a of [-3, 5]) {
+        c.beginPath()
+        c.ellipse(X + s * (5 + a) * u, Y - 31 * u, 3.4 * u, 11 * u, s * 0.16, 0, O)
+        c.fill()
+      }
+      dot(X + s * 11 * u, Y - 17 * u, 1.8 * u, '#2a1712')
+      dot(X - s * 14 * u, Y + 3 * u, 5 * u, '#fff')
+    }
+    c.strokeStyle = '#8fa4e0'
+    c.lineWidth = 3 * u
+    for (const [x, y] of [
+      [0.14, 58],
+      [0.86, 72],
+    ]) {
+      c.beginPath()
+      c.moveTo(w * x - 20 * u, h - y * u)
+      c.quadraticCurveTo(w * x, h - (y + 16) * u, w * x + 20 * u, h - y * u)
+      c.stroke()
+    }
+  }
+  if (i === 11) {
+    const coin = (x, y, r) => {
+        dot(x, y, r, '#d99a1c')
+        dot(x, y, r * 0.86, '#ffd24a')
+        c.fillStyle = '#b3300a'
+        c.fillRect(x - r * 0.26, y - r * 0.26, r * 0.52, r * 0.52)
+        c.strokeStyle = '#c98612'
+        c.lineWidth = 2 * u
+        c.strokeRect(x - r * 0.3, y - r * 0.3, r * 0.6, r * 0.6)
+      },
+      bar = (x, y, r) => {
+        c.fillStyle = '#f2b52a'
+        c.beginPath()
+        c.moveTo(x - r, y - r * 0.36)
+        c.quadraticCurveTo(x - r * 0.7, y + r * 0.62, x, y + r * 0.62)
+        c.quadraticCurveTo(x + r * 0.7, y + r * 0.62, x + r, y - r * 0.36)
+        c.quadraticCurveTo(x, y + r * 0.2, x - r, y - r * 0.36)
+        c.fill()
+        c.fillStyle = '#ffe07a'
+        c.beginPath()
+        c.ellipse(x, y - r * 0.1, r * 0.46, r * 0.36, 0, 0, O)
+        c.fill()
+        c.strokeStyle = '#d98f14'
+        c.lineWidth = 2.4 * u
+        c.stroke()
+      }
+    coin(w * 0.16, h - 66 * u, 14 * u)
+    coin(w * 0.85, h - 74 * u, 15 * u)
+    coin(w * 0.5, h - 96 * u, 12 * u)
+    bar(w * 0.28, h - 40 * u, 33 * u)
+    bar(w * 0.73, h - 38 * u, 34 * u)
+    bar(w * 0.5, h - 58 * u, 36 * u)
+    if (!blank) {
+      coin(36 * u, 104 * u, 10 * u)
+      coin(w - 38 * u, 112 * u, 12 * u)
+    }
+  }
+  if (i === 12) {
+    for (const [x, a, z] of [
+      [0.13, 0.02, 9],
+      [0.24, -0.03, 7],
+      [0.8, 0.03, 8],
+      [0.9, -0.02, 10],
+    ]) {
+      const top = blank ? h * 0.6 : h * 0.3
+      c.strokeStyle = z > 8 ? '#3f9553' : '#6fb46a'
+      c.lineWidth = z * u
+      c.lineCap = 'butt'
+      for (let y = h; y > top; y -= 34 * u) {
+        c.beginPath()
+        c.moveTo(w * x + (h - y) * a, y)
+        c.lineTo(w * x + (h - y + 30 * u) * a, y - 31 * u)
+        c.stroke()
+      }
+      c.fillStyle = '#2f8248'
+      for (let y = h - 30 * u, k = 0; y > top; y -= 42 * u, k++)
+        for (const s of k % 2 ? [1] : [-1]) {
+          for (const b of [0.35, 0.8]) {
+            c.save()
+            c.translate(w * x + (h - y) * a, y)
+            c.rotate(s > 0 ? b - 0.5 : Math.PI - b + 0.5)
+            c.beginPath()
+            c.moveTo(0, 0)
+            c.quadraticCurveTo(16 * u, -7 * u, 34 * u, 0)
+            c.quadraticCurveTo(16 * u, 6 * u, 0, 0)
+            c.fill()
+            c.restore()
+          }
+        }
+    }
+  }
+  if (i === 13) {
+    c.strokeStyle = '#5b1a20'
+    c.lineCap = 'round'
+    c.lineWidth = 7 * u
+    c.beginPath()
+    c.moveTo(0, h - 34 * u)
+    c.quadraticCurveTo(w * 0.5, h - 22 * u, w, h - 46 * u)
+    c.stroke()
+    c.lineWidth = 4 * u
+    c.beginPath()
+    c.moveTo(w * 0.12, h - 32 * u)
+    c.quadraticCurveTo(w * 0.1, h - 70 * u, w * 0.2, h - 88 * u)
+    c.moveTo(w * 0.88, h - 42 * u)
+    c.quadraticCurveTo(w * 0.93, h - 74 * u, w * 0.84, h - 96 * u)
+    c.stroke()
+    flower(w * 0.2, h - 86 * u, 13 * u, 0.2, '#ffe3ea', '#ffcf5a')
+    flower(w * 0.84, h - 94 * u, 14 * u, 0.7, '#ffe3ea', '#ffcf5a')
+    flower(w * 0.08, h - 54 * u, 10 * u, 0.4, '#ffe3ea', '#ffcf5a')
+    flower(w * 0.93, h - 64 * u, 10 * u, 0.1, '#ffe3ea', '#ffcf5a')
+    for (const [x, s] of [
+      [0.35, 1],
+      [0.65, -1],
+    ]) {
+      const X = w * x,
+        Y = h - 52 * u
+      c.save()
+      c.translate(X, Y)
+      c.scale(s, 1)
+      c.fillStyle = '#1d2b4f'
+      c.beginPath()
+      c.moveTo(-10 * u, 2 * u)
+      c.lineTo(-54 * u, 18 * u)
+      c.lineTo(-50 * u, 8 * u)
+      c.lineTo(-12 * u, -8 * u)
+      c.fill()
+      c.beginPath()
+      c.ellipse(0, -2 * u, 22 * u, 16 * u, -0.3, 0, O)
+      c.fill()
+      dot(18 * u, -16 * u, 11 * u, '#1d2b4f')
+      c.fillStyle = '#fff'
+      c.beginPath()
+      c.ellipse(5 * u, 5 * u, 14 * u, 9 * u, -0.3, 0, O)
+      c.fill()
+      c.fillStyle = '#4a7fd0'
+      c.beginPath()
+      c.ellipse(-8 * u, -6 * u, 14 * u, 6 * u, -0.1, 0, O)
+      c.fill()
+      c.fillStyle = '#f4b43c'
+      c.beginPath()
+      c.moveTo(27 * u, -19 * u)
+      c.lineTo(40 * u, -14 * u)
+      c.lineTo(27 * u, -11 * u)
+      c.fill()
+      dot(21 * u, -18 * u, 2.4 * u, '#fff')
+      c.restore()
+    }
+  }
+  if (i === 14) {
+    dot(w * 0.24, h - 92 * u, 17 * u, '#ffd873')
+    for (const [y, f, d] of [
+      [34, '#0d5a68', 0],
+      [22, '#0a4a5a', 1.6],
+    ]) {
+      c.fillStyle = f
+      c.beginPath()
+      c.moveTo(0, h)
+      for (let x = 0; x <= w; x += 4 * u) c.lineTo(x, h - y * u - Math.sin(x / (19 * u) + d) * 6 * u)
+      c.lineTo(w, h)
+      c.fill()
+    }
+    const x = w * 0.55,
+      y = h - 40 * u
+    c.fillStyle = '#7a2f16'
+    c.beginPath()
+    c.moveTo(x - 50 * u, y - 10 * u)
+    c.quadraticCurveTo(x, y + 4 * u, x + 54 * u, y - 16 * u)
+    c.quadraticCurveTo(x + 38 * u, y + 16 * u, x, y + 16 * u)
+    c.quadraticCurveTo(x - 36 * u, y + 16 * u, x - 50 * u, y - 10 * u)
+    c.fill()
+    c.strokeStyle = '#5a2110'
+    c.lineWidth = 3.4 * u
+    c.beginPath()
+    c.moveTo(x - 2 * u, y)
+    c.lineTo(x - 2 * u, y - (blank ? 66 : 82) * u)
+    c.stroke()
+    const T = blank ? 64 : 80
+    c.fillStyle = '#e8402c'
+    c.beginPath()
+    c.moveTo(x + 1 * u, y - T * u)
+    c.quadraticCurveTo(x + 44 * u, y - (T - 10) * u, x + 42 * u, y - 14 * u)
+    c.lineTo(x + 1 * u, y - 10 * u)
+    c.fill()
+    c.fillStyle = '#ffcf5a'
+    c.beginPath()
+    c.moveTo(x - 6 * u, y - (T - 8) * u)
+    c.quadraticCurveTo(x - 36 * u, y - (T - 26) * u, x - 38 * u, y - 14 * u)
+    c.lineTo(x - 6 * u, y - 10 * u)
+    c.fill()
+    c.strokeStyle = '#8c1a0f'
+    c.lineWidth = 2 * u
+    for (const q of [0.3, 0.58, 0.82]) {
+      c.beginPath()
+      c.moveTo(x + 2 * u, y - T * u * (1 - q))
+      c.lineTo(x + 38 * u, y - T * u * (1 - q) * 0.94)
+      c.stroke()
+    }
+    c.strokeStyle = '#bff0e6'
+    c.lineWidth = 2.6 * u
+    c.lineCap = 'round'
+    c.beginPath()
+    for (let q = 0; q <= w; q += 4 * u) c.lineTo(q, h - 26 * u - Math.sin(q / (15 * u) + 0.6) * 4 * u)
+    c.stroke()
+  }
+  if (i === 15) {
+    const string = (x, y, n) => {
+        c.strokeStyle = '#7a1208'
+        c.lineWidth = 2.4 * u
+        c.beginPath()
+        c.moveTo(x, y - 12 * u)
+        c.lineTo(x, y + n * 15 * u)
+        c.stroke()
+        for (let k = 0; k < n; k++)
+          for (const s of [-1, 1]) {
+            c.save()
+            c.translate(x + s * 9 * u, y + k * 15 * u)
+            c.rotate(s * -0.5)
+            c.fillStyle = '#d8281a'
+            c.fillRect(-5.5 * u, -9 * u, 11 * u, 19 * u)
+            c.fillStyle = '#fff0b0'
+            c.fillRect(-5.5 * u, -9 * u, 11 * u, 3.4 * u)
+            c.fillRect(-5.5 * u, 7 * u, 11 * u, 3 * u)
+            c.restore()
+          }
+        spark(x, y + n * 15 * u + 12 * u, 15 * u, '#d8281a')
+      },
+      y0 = blank ? h - 104 * u : h * 0.36,
+      n = blank ? 4 : Math.floor((h * 0.64 - 64 * u) / (15 * u))
+    string(w * 0.15, y0, n)
+    string(w * 0.85, y0, n)
+    spark(w * 0.5, h - 44 * u, 21 * u, '#d8281a')
+    spark(w * 0.34, h - 34 * u, 10 * u, '#fff6d0')
+    spark(w * 0.66, h - 36 * u, 11 * u, '#fff6d0')
+  }
   c.strokeStyle = p.k
   c.lineWidth = 7 * u
   c.strokeRect(11 * u, 11 * u, w - 22 * u, h - 22 * u)
@@ -269,4 +612,4 @@ const oldDesign = (w) => {
   for (const c of w.text + w.name) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   return (h >>> 0) % 8
 }
-const designOf = (w) => (w.design >= 0 && w.design < 8 ? w.design : oldDesign(w))
+const designOf = (w) => (w.design >= 0 && w.design < PACKETS.length ? w.design : oldDesign(w))

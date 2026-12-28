@@ -439,7 +439,8 @@ $('picks').onkeydown = (e) => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
   if (d) {
     e.preventDefault()
-    choose((picked + d + 8) % 8)
+    const n = PACKETS.length
+    choose((picked + d + n) % n)
     $('picks').children[picked].focus()
   }
 }
@@ -458,7 +459,7 @@ function pics() {
   choose(clamp8(picked))
   drawWall()
 }
-const clamp8 = (i) => (Number.isInteger(i) && i >= 0 && i < 8 ? i : 0)
+const clamp8 = (i) => (Number.isInteger(i) && i >= 0 && i < PACKETS.length ? i : 0)
 pics()
 document.fonts?.load?.('80px "Ma Shan Zheng"', PACKETS.map((p) => p.c).join('')).then(pics, () => {})
 
